@@ -1,0 +1,210 @@
+{
+  "blender_version": "5.2.0 LTS",
+  "overall_plan_dimensions_m": [
+    9.0,
+    10.778
+  ],
+  "ceiling_height_estimate_m": 3.0,
+  "bathroom_ceiling_height_estimate_m": 2.65,
+  "room_count": {
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "living_dining": 1,
+    "kitchen": 1,
+    "yard": 1
+  },
+  "door_count": 8,
+  "window_count_excluding_louvres": 8,
+  "full_scene_objects": 913,
+  "floor_outline_plan_pixels": [
+    [
+      42,
+      90
+    ],
+    [
+      498,
+      90
+    ],
+    [
+      498,
+      483
+    ],
+    [
+      347,
+      483
+    ],
+    [
+      347,
+      632
+    ],
+    [
+      134,
+      632
+    ],
+    [
+      134,
+      554
+    ],
+    [
+      42,
+      554
+    ]
+  ],
+  "raster_scale_m_per_pixel": [
+    0.019736842105263157,
+    0.01988560885608856
+  ],
+  "openings": [
+    {
+      "wall": "North facade",
+      "axis": "x",
+      "a": 57,
+      "b": 167,
+      "sill": 0.3,
+      "head": 2.55
+    },
+    {
+      "wall": "North facade",
+      "axis": "x",
+      "a": 183,
+      "b": 239,
+      "sill": 0.22,
+      "head": 2.68
+    },
+    {
+      "wall": "North facade",
+      "axis": "x",
+      "a": 281,
+      "b": 319,
+      "sill": 0.42,
+      "head": 2.48
+    },
+    {
+      "wall": "North facade",
+      "axis": "x",
+      "a": 368,
+      "b": 436,
+      "sill": 0.4,
+      "head": 2.5
+    },
+    {
+      "wall": "Entrance wall",
+      "axis": "x",
+      "a": 55,
+      "b": 111,
+      "sill": 0,
+      "head": 2.28
+    },
+    {
+      "wall": "Kitchen and yard outer wall",
+      "axis": "x",
+      "a": 299,
+      "b": 328,
+      "sill": 1.1,
+      "head": 2.32
+    },
+    {
+      "wall": "Bedrooms and bathrooms rear wall",
+      "axis": "x",
+      "a": 299,
+      "b": 335,
+      "sill": 0.9,
+      "head": 2.46
+    },
+    {
+      "wall": "Bedrooms and bathrooms rear wall",
+      "axis": "x",
+      "a": 350,
+      "b": 389,
+      "sill": 1.77,
+      "head": 2.43
+    },
+    {
+      "wall": "Bedrooms and bathrooms rear wall",
+      "axis": "x",
+      "a": 426,
+      "b": 467,
+      "sill": 1.77,
+      "head": 2.43
+    },
+    {
+      "wall": "A-C compartment living edge",
+      "axis": "y",
+      "a": 99,
+      "b": 134,
+      "sill": 0,
+      "head": 2.2
+    },
+    {
+      "wall": "Bedroom 2 hallway partition",
+      "axis": "x",
+      "a": 294,
+      "b": 334,
+      "sill": 0,
+      "head": 2.18
+    },
+    {
+      "wall": "Master bedroom entry",
+      "axis": "y",
+      "a": 297,
+      "b": 337,
+      "sill": 0,
+      "head": 2.18
+    },
+    {
+      "wall": "Bedroom 3 hallway partition",
+      "axis": "x",
+      "a": 294,
+      "b": 334,
+      "sill": 0,
+      "head": 2.18
+    },
+    {
+      "wall": "Bath 2 entry wall",
+      "axis": "x",
+      "a": 350,
+      "b": 389,
+      "sill": 0,
+      "head": 2.18
+    },
+    {
+      "wall": "Master bath entry wall",
+      "axis": "x",
+      "a": 425,
+      "b": 464,
+      "sill": 0,
+      "head": 2.18
+    },
+    {
+      "wall": "Yard kitchen partition",
+      "axis": "y",
+      "a": 533,
+      "b": 574,
+      "sill": 0,
+      "head": 2.18
+    },
+    {
+      "wall": "Yard kitchen partition",
+      "axis": "y",
+      "a": 580,
+      "b": 616,
+      "sill": 1.07,
+      "head": 2.43
+    }
+  ],
+  "source_video": "references/20250719_102411_1.mp4",
+  "estimated_details": [
+    "Ceiling and opening heights",
+    "Internal dimensions traced from raster",
+    "Sanitary fixture sizes",
+    "Materials judged from video lighting",
+    "Visible switch and outlet locations",
+    "Yard exterior court opening"
+  ],
+  "not_modelled": [
+    "Furniture absent from video",
+    "Concealed pipe and cable routing",
+    "Neighbouring buildings and landscaping",
+    "Whole apartment tower"
+  ]
+}

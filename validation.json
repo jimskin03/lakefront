@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "file": "Lakefront_Home.blend",
+  "overall_slab_dimensions_m": [
+    9.0,
+    10.778
+  ],
+  "main_scene_object_count": 913,
+  "door_leaf_count": 8,
+  "scenes": [
+    "01 - Full apartment",
+    "02 - Cutaway overview",
+    "03 - Top plan"
+  ],
+  "packed_reference_drawings": [
+    "cold water.png",
+    "electrical.png",
+    "floor plan.png",
+    "sanitary.png"
+  ],
+  "metric_units": true,
+  "ceilings_visible_in_render_hidden_in_viewport": true,
+  "no_temporary_boolean_cutters": true
+}
