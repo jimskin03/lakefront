@@ -1,11 +1,59 @@
 {
-  "blender_version": "5.2.0 LTS",
-  "overall_plan_dimensions_m": [
+  "blender_version": "5.3.1",
+  "gridline_dimensions_m": [
     9.0,
     10.778
   ],
-  "ceiling_height_estimate_m": 3.0,
-  "bathroom_ceiling_height_estimate_m": 2.65,
+  "outer_slab_dimensions_m": [
+    9.1611,
+    10.919
+  ],
+  "clear_room_dimensions_m": {
+    "living_dining_main": [
+      3.0,
+      9.146
+    ],
+    "bedroom_2": [
+      2.718,
+      2.8
+    ],
+    "master_bedroom_main": [
+      2.859,
+      3.747
+    ],
+    "bedroom_3": [
+      2.698,
+      2.498
+    ],
+    "kitchen": [
+      2.658,
+      2.82
+    ],
+    "yard": [
+      1.188,
+      2.82
+    ],
+    "bath_2": [
+      1.369,
+      2.498
+    ],
+    "master_bath": [
+      1.389,
+      2.498
+    ]
+  },
+  "dimension_tick_pixels": {
+    "x": [
+      46.5,
+      493.5
+    ],
+    "y": [
+      91.0,
+      626.0
+    ]
+  },
+  "ceiling_height_estimate_m": 2.95,
+  "bathroom_ceiling_height_estimate_m": 2.55,
   "room_count": {
     "bedrooms": 3,
     "bathrooms": 2,
@@ -14,35 +62,35 @@
     "yard": 1
   },
   "door_count": 8,
-  "window_count_excluding_louvres": 8,
-  "full_scene_objects": 913,
+  "window_count_excluding_louvres": 7,
+  "full_scene_objects": 933,
   "floor_outline_plan_pixels": [
     [
       42,
-      90
+      89
     ],
     [
-      498,
-      90
+      497,
+      89
     ],
     [
-      498,
-      483
-    ],
-    [
-      347,
-      483
+      497,
+      482
     ],
     [
       347,
-      632
+      482
     ],
     [
-      134,
-      632
+      347,
+      631
     ],
     [
-      134,
+      133,
+      631
+    ],
+    [
+      133,
       554
     ],
     [
@@ -51,8 +99,8 @@
     ]
   ],
   "raster_scale_m_per_pixel": [
-    0.019736842105263157,
-    0.01988560885608856
+    0.020134228187919462,
+    0.020145794392523366
   ],
   "openings": [
     {
@@ -60,23 +108,23 @@
       "axis": "x",
       "a": 57,
       "b": 167,
-      "sill": 0.3,
-      "head": 2.55
+      "sill": 0.18,
+      "head": 2.52
     },
     {
       "wall": "North facade",
       "axis": "x",
       "a": 183,
-      "b": 239,
+      "b": 240,
       "sill": 0.22,
-      "head": 2.68
+      "head": 2.66
     },
     {
       "wall": "North facade",
       "axis": "x",
       "a": 281,
       "b": 319,
-      "sill": 0.42,
+      "sill": 0.32,
       "head": 2.48
     },
     {
@@ -84,7 +132,7 @@
       "axis": "x",
       "a": 368,
       "b": 436,
-      "sill": 0.4,
+      "sill": 0.32,
       "head": 2.5
     },
     {
@@ -93,15 +141,7 @@
       "a": 55,
       "b": 111,
       "sill": 0,
-      "head": 2.28
-    },
-    {
-      "wall": "Kitchen and yard outer wall",
-      "axis": "x",
-      "a": 299,
-      "b": 328,
-      "sill": 1.1,
-      "head": 2.32
+      "head": 2.24
     },
     {
       "wall": "Bedrooms and bathrooms rear wall",
@@ -146,8 +186,8 @@
     {
       "wall": "Master bedroom entry",
       "axis": "y",
-      "a": 297,
-      "b": 337,
+      "a": 294,
+      "b": 339,
       "sill": 0,
       "head": 2.18
     },
@@ -162,7 +202,7 @@
     {
       "wall": "Bath 2 entry wall",
       "axis": "x",
-      "a": 350,
+      "a": 353,
       "b": 389,
       "sill": 0,
       "head": 2.18
@@ -170,7 +210,7 @@
     {
       "wall": "Master bath entry wall",
       "axis": "x",
-      "a": 425,
+      "a": 426,
       "b": 464,
       "sill": 0,
       "head": 2.18
@@ -192,19 +232,17 @@
       "head": 2.43
     }
   ],
-  "source_video": "references/20250719_102411_1.mp4",
-  "estimated_details": [
-    "Ceiling and opening heights",
-    "Internal dimensions traced from raster",
-    "Sanitary fixture sizes",
-    "Materials judged from video lighting",
-    "Visible switch and outlet locations",
-    "Yard exterior court opening"
-  ],
-  "not_modelled": [
-    "Furniture absent from video",
-    "Concealed pipe and cable routing",
-    "Neighbouring buildings and landscaping",
-    "Whole apartment tower"
+  "source_video": "20250719_102411_1.mp4",
+  "walkthrough_improvements": [
+    "1:1 calibration to 9000 x 10778 mm dimension ticks (wall centerlines)",
+    "Removed 3 invented north window bulkheads; added Master entry drop beam & hallway lintel",
+    "Yard south wall converted to 1.18 m half-height concrete parapet + PVC stacks + bibcock",
+    "North A/C compartment: bare cement screed, upstand kerb, angled dark louvres, rainwater downpipe",
+    "Doors: 5 mm undercut (no bottom light leak), matte grey door frames, entrance keyhole & stopper",
+    "Windows: dark grey aluminum frames, no fake sill shelf, 0.35 transom split, single-pane borrowed lights",
+    "Kitchen: left-to-right module order fixed (sink left, 3 drawers 2nd left), darker woodgrain, gunmetal sink, cooker-hood socket",
+    "Bathrooms: concealed wall-mounted shower, 0.13 m slim ledge, clean bmesh basin, closed WC lid, bidet spray, ceiling access hatch",
+    "Added high-level 15A AC sockets, FUTURE A/C PIPE wall plates, PVC ceiling conduit drops & fan hooks",
+    "Fixed Bedroom 2 camera clipping; added Bedroom 3 and Master Bath cameras"
   ]
 }

@@ -2,3 +2,7 @@
 .codex/
 *.blend1
 *.log
+*.mp4
+**/__pycache__/
+web/node_modules/
+web/dist/

@@ -1,0 +1,1569 @@
+{
+  "gridline_dimensions_m": [
+    9.0,
+    10.778
+  ],
+  "outer_slab_dimensions_m": [
+    9.1611,
+    10.919
+  ],
+  "ceiling_height_m": 2.95,
+  "bath_ceiling_height_m": 2.55,
+  "floor_top_y": 0.035,
+  "apartment_bounds": {
+    "min": [
+      0.0,
+      0.0,
+      -10.919
+    ],
+    "max": [
+      9.1611,
+      2.95,
+      -0.0
+    ]
+  },
+  "outline_2d": [
+    [
+      0.0,
+      -10.919
+    ],
+    [
+      9.1611,
+      -10.919
+    ],
+    [
+      9.1611,
+      -3.0017
+    ],
+    [
+      6.1409,
+      -3.0017
+    ],
+    [
+      6.1409,
+      -0.0
+    ],
+    [
+      1.8322,
+      -0.0
+    ],
+    [
+      1.8322,
+      -1.5512
+    ],
+    [
+      0.0,
+      -1.5512
+    ]
+  ],
+  "clear_room_dimensions_m": {
+    "living_dining_main": [
+      3.0,
+      9.146
+    ],
+    "bedroom_2": [
+      2.718,
+      2.8
+    ],
+    "master_bedroom_main": [
+      2.859,
+      3.747
+    ],
+    "bedroom_3": [
+      2.698,
+      2.498
+    ],
+    "kitchen": [
+      2.658,
+      2.82
+    ],
+    "yard": [
+      1.188,
+      2.82
+    ],
+    "bath_2": [
+      1.369,
+      2.498
+    ],
+    "master_bath": [
+      1.389,
+      2.498
+    ]
+  },
+  "rooms": {
+    "living": {
+      "label": "Living / Dining",
+      "box": {
+        "min": [
+          0.1611,
+          0.035,
+          -10.778
+        ],
+        "max": [
+          3.1611,
+          2.95,
+          -1.6318
+        ]
+      },
+      "spawn": [
+        1.5705,
+        1.55,
+        -2.9413
+      ],
+      "look": [
+        1.5705,
+        1.45,
+        -10.2945
+      ]
+    },
+    "entrance": {
+      "label": "Entrance",
+      "box": {
+        "min": [
+          0.1611,
+          0.035,
+          -3.8478
+        ],
+        "max": [
+          2.0738,
+          2.95,
+          -1.6318
+        ]
+      },
+      "spawn": [
+        1.2081,
+        1.55,
+        -2.4779
+      ],
+      "look": [
+        1.2081,
+        1.45,
+        -8.2799
+      ]
+    },
+    "kitchen": {
+      "label": "Kitchen",
+      "box": {
+        "min": [
+          1.9933,
+          0.035,
+          -3.0017
+        ],
+        "max": [
+          4.651,
+          2.95,
+          -0.1813
+        ]
+      },
+      "spawn": [
+        3.1409,
+        1.55,
+        -2.5384
+      ],
+      "look": [
+        3.5436,
+        1.05,
+        -0.2216
+      ]
+    },
+    "yard": {
+      "label": "Yard",
+      "box": {
+        "min": [
+          4.8121,
+          0.035,
+          -3.0017
+        ],
+        "max": [
+          6.0,
+          2.95,
+          -0.1813
+        ]
+      },
+      "spawn": [
+        5.3557,
+        1.55,
+        -2.1355
+      ],
+      "look": [
+        5.4362,
+        1.15,
+        -0.1209
+      ]
+    },
+    "hallway": {
+      "label": "Hallway",
+      "box": {
+        "min": [
+          3.1611,
+          0.035,
+          -6.8899
+        ],
+        "max": [
+          7.1678,
+          2.95,
+          -5.7818
+        ]
+      },
+      "spawn": [
+        3.745,
+        1.55,
+        -6.3258
+      ],
+      "look": [
+        7.1074,
+        1.45,
+        -6.3258
+      ]
+    },
+    "bedroom2": {
+      "label": "Bedroom 2",
+      "box": {
+        "min": [
+          3.302,
+          0.035,
+          -9.8311
+        ],
+        "max": [
+          6.0201,
+          2.95,
+          -7.0309
+        ]
+      },
+      "spawn": [
+        3.9866,
+        1.55,
+        -7.6353
+      ],
+      "look": [
+        5.1946,
+        1.35,
+        -10.6974
+      ]
+    },
+    "bedroom3": {
+      "label": "Bedroom 3",
+      "box": {
+        "min": [
+          3.302,
+          0.035,
+          -5.6408
+        ],
+        "max": [
+          6.0,
+          2.95,
+          -3.1427
+        ]
+      },
+      "spawn": [
+        3.8859,
+        1.55,
+        -4.9559
+      ],
+      "look": [
+        5.4966,
+        1.35,
+        -3.1427
+      ]
+    },
+    "master": {
+      "label": "Master Bedroom",
+      "box": {
+        "min": [
+          6.1611,
+          0.035,
+          -10.778
+        ],
+        "max": [
+          9.0201,
+          2.95,
+          -7.0309
+        ]
+      },
+      "spawn": [
+        8.4564,
+        1.55,
+        -6.4668
+      ],
+      "look": [
+        7.2483,
+        1.35,
+        -10.6974
+      ]
+    },
+    "bath2": {
+      "label": "Bath 2",
+      "box": {
+        "min": [
+          6.1409,
+          0.035,
+          -5.6408
+        ],
+        "max": [
+          7.5101,
+          2.55,
+          -3.1427
+        ]
+      },
+      "spawn": [
+        6.6846,
+        1.52,
+        -5.2983
+      ],
+      "look": [
+        7.0067,
+        1.15,
+        -3.5457
+      ]
+    },
+    "master_bath": {
+      "label": "Master Bath",
+      "box": {
+        "min": [
+          7.6309,
+          0.035,
+          -5.6408
+        ],
+        "max": [
+          9.0201,
+          2.55,
+          -3.1427
+        ]
+      },
+      "spawn": [
+        8.1745,
+        1.52,
+        -5.2983
+      ],
+      "look": [
+        8.4966,
+        1.15,
+        -3.5457
+      ]
+    }
+  },
+  "doors": [
+    {
+      "name": "Entrance",
+      "hinge": [
+        0.2617,
+        0.035,
+        -1.5613
+      ],
+      "axis": "x",
+      "width_m": 1.1275,
+      "initial_open_deg": 0,
+      "initial_yaw_rad": 0.0,
+      "closed_yaw_rad": 0.0,
+      "open_yaw_rad": 1.43117,
+      "parts": [
+        "Entrance / leaf",
+        "Entrance / rose",
+        "Entrance / lever",
+        "Entrance / keyhole escutcheon",
+        "Entrance / rose.001",
+        "Entrance / lever.001",
+        "Entrance / keyhole escutcheon.001"
+      ]
+    },
+    {
+      "name": "Bedroom 2",
+      "hinge": [
+        5.8792,
+        0.035,
+        -6.9604
+      ],
+      "axis": "x",
+      "width_m": 0.8054,
+      "initial_open_deg": 76,
+      "initial_yaw_rad": -1.32645,
+      "closed_yaw_rad": 0.0,
+      "open_yaw_rad": -1.43117,
+      "parts": [
+        "Bedroom 2 / leaf",
+        "Bedroom 2 / rose",
+        "Bedroom 2 / knob",
+        "Bedroom 2 / rose.001",
+        "Bedroom 2 / knob.001"
+      ]
+    },
+    {
+      "name": "Bedroom 3",
+      "hinge": [
+        5.8792,
+        0.035,
+        -5.7113
+      ],
+      "axis": "x",
+      "width_m": 0.8054,
+      "initial_open_deg": 76,
+      "initial_yaw_rad": 1.32645,
+      "closed_yaw_rad": 0.0,
+      "open_yaw_rad": 1.43117,
+      "parts": [
+        "Bedroom 3 / leaf",
+        "Bedroom 3 / rose",
+        "Bedroom 3 / knob",
+        "Bedroom 3 / rose.001",
+        "Bedroom 3 / knob.001"
+      ]
+    },
+    {
+      "name": "Master bedroom",
+      "hinge": [
+        7.2483,
+        0.035,
+        -5.8826
+      ],
+      "axis": "y",
+      "width_m": 0.9066,
+      "initial_open_deg": 77,
+      "initial_yaw_rad": -1.3439,
+      "closed_yaw_rad": 0.0,
+      "open_yaw_rad": -1.43117,
+      "parts": [
+        "Master bedroom / leaf",
+        "Master bedroom / rose",
+        "Master bedroom / knob",
+        "Master bedroom / rose.001",
+        "Master bedroom / knob.001"
+      ]
+    },
+    {
+      "name": "Bath 2",
+      "hinge": [
+        6.2617,
+        0.035,
+        -5.7113
+      ],
+      "axis": "x",
+      "width_m": 0.7248,
+      "initial_open_deg": 72,
+      "initial_yaw_rad": -1.25664,
+      "closed_yaw_rad": 0.0,
+      "open_yaw_rad": -1.43117,
+      "parts": [
+        "Bath 2 / leaf",
+        "Bath 2 / rose",
+        "Bath 2 / knob",
+        "Bath 2 / rose.001",
+        "Bath 2 / knob.001"
+      ]
+    },
+    {
+      "name": "Master bath",
+      "hinge": [
+        7.7315,
+        0.035,
+        -5.7113
+      ],
+      "axis": "x",
+      "width_m": 0.7651,
+      "initial_open_deg": 72,
+      "initial_yaw_rad": -1.25664,
+      "closed_yaw_rad": 0.0,
+      "open_yaw_rad": -1.43117,
+      "parts": [
+        "Master bath / leaf",
+        "Master bath / rose",
+        "Master bath / knob",
+        "Master bath / rose.001",
+        "Master bath / knob.001"
+      ]
+    },
+    {
+      "name": "Yard",
+      "hinge": [
+        4.7315,
+        0.035,
+        -1.1483
+      ],
+      "axis": "y",
+      "width_m": 0.826,
+      "initial_open_deg": 75,
+      "initial_yaw_rad": -1.309,
+      "closed_yaw_rad": 0.0,
+      "open_yaw_rad": -1.43117,
+      "parts": [
+        "Yard / leaf",
+        "Yard / rose",
+        "Yard / knob",
+        "Yard / rose.001",
+        "Yard / knob.001"
+      ]
+    },
+    {
+      "name": "A-C compartment",
+      "hinge": [
+        2.7282,
+        0.035,
+        -10.7176
+      ],
+      "axis": "y",
+      "width_m": 0.7051,
+      "initial_open_deg": 0,
+      "initial_yaw_rad": -0.0,
+      "closed_yaw_rad": 0.0,
+      "open_yaw_rad": -1.43117,
+      "parts": [
+        "A-C compartment / leaf",
+        "A-C compartment / rose",
+        "A-C compartment / knob",
+        "A-C compartment / rose.001",
+        "A-C compartment / knob.001"
+      ]
+    }
+  ],
+  "colliders": [
+    {
+      "name": "North facade",
+      "collection": "Structure",
+      "min": [
+        0.0,
+        0.0,
+        -10.919
+      ],
+      "max": [
+        0.302,
+        2.95,
+        -10.778
+      ]
+    },
+    {
+      "name": "North facade.001",
+      "collection": "Structure",
+      "min": [
+        2.5168,
+        0.0,
+        -10.919
+      ],
+      "max": [
+        2.8389,
+        2.95,
+        -10.778
+      ]
+    },
+    {
+      "name": "North facade.002",
+      "collection": "Structure",
+      "min": [
+        3.9866,
+        0.0,
+        -10.919
+      ],
+      "max": [
+        4.8121,
+        2.95,
+        -10.778
+      ]
+    },
+    {
+      "name": "North facade / sill.002",
+      "collection": "Structure",
+      "min": [
+        4.8121,
+        0.0,
+        -10.919
+      ],
+      "max": [
+        5.5772,
+        0.32,
+        -10.778
+      ]
+    },
+    {
+      "name": "North facade.003",
+      "collection": "Structure",
+      "min": [
+        5.5772,
+        0.0,
+        -10.919
+      ],
+      "max": [
+        6.5638,
+        2.95,
+        -10.778
+      ]
+    },
+    {
+      "name": "North facade / sill.003",
+      "collection": "Structure",
+      "min": [
+        6.5638,
+        0.0,
+        -10.919
+      ],
+      "max": [
+        7.9329,
+        0.32,
+        -10.778
+      ]
+    },
+    {
+      "name": "North facade.004",
+      "collection": "Structure",
+      "min": [
+        7.9329,
+        0.0,
+        -10.919
+      ],
+      "max": [
+        9.1611,
+        2.95,
+        -10.778
+      ]
+    },
+    {
+      "name": "West party wall",
+      "collection": "Structure",
+      "min": [
+        0.0,
+        0.0,
+        -10.919
+      ],
+      "max": [
+        0.1611,
+        2.95,
+        -1.5512
+      ]
+    },
+    {
+      "name": "East party wall",
+      "collection": "Structure",
+      "min": [
+        9.0151,
+        0.0,
+        -10.919
+      ],
+      "max": [
+        9.1661,
+        2.95,
+        -3.0017
+      ]
+    },
+    {
+      "name": "Entrance wall",
+      "collection": "Structure",
+      "min": [
+        0.0,
+        0.0,
+        -1.6368
+      ],
+      "max": [
+        0.2617,
+        2.95,
+        -1.4858
+      ]
+    },
+    {
+      "name": "Entrance wall.001",
+      "collection": "Structure",
+      "min": [
+        1.3893,
+        0.0,
+        -1.6368
+      ],
+      "max": [
+        1.9128,
+        2.95,
+        -1.4858
+      ]
+    },
+    {
+      "name": "Kitchen entrance return",
+      "collection": "Structure",
+      "min": [
+        1.8322,
+        0.0,
+        -1.5512
+      ],
+      "max": [
+        1.9933,
+        2.95,
+        -0.0
+      ]
+    },
+    {
+      "name": "Kitchen outer south wall",
+      "collection": "Structure",
+      "min": [
+        1.8322,
+        0.0,
+        -0.1813
+      ],
+      "max": [
+        4.8121,
+        2.95,
+        -0.0
+      ]
+    },
+    {
+      "name": "Yard south parapet wall",
+      "collection": "Structure",
+      "min": [
+        4.8121,
+        0.0,
+        -0.1813
+      ],
+      "max": [
+        6.1409,
+        1.18,
+        -0.0
+      ]
+    },
+    {
+      "name": "Yard south parapet coping",
+      "collection": "Structure",
+      "min": [
+        4.8121,
+        1.18,
+        -0.1974
+      ],
+      "max": [
+        6.1409,
+        1.22,
+        0.0161
+      ]
+    },
+    {
+      "name": "Yard outer east wall",
+      "collection": "Structure",
+      "min": [
+        5.995,
+        0.0,
+        -3.0017
+      ],
+      "max": [
+        6.146,
+        2.95,
+        -0.0
+      ]
+    },
+    {
+      "name": "Bedrooms and bathrooms rear wall",
+      "collection": "Structure",
+      "min": [
+        3.1611,
+        0.0,
+        -3.1478
+      ],
+      "max": [
+        5.1745,
+        2.95,
+        -2.9967
+      ]
+    },
+    {
+      "name": "Bedrooms and bathrooms rear wall / sill",
+      "collection": "Structure",
+      "min": [
+        5.1745,
+        0.0,
+        -3.1478
+      ],
+      "max": [
+        5.8993,
+        0.9,
+        -2.9967
+      ]
+    },
+    {
+      "name": "Bedrooms and bathrooms rear wall.001",
+      "collection": "Structure",
+      "min": [
+        5.8993,
+        0.0,
+        -3.1478
+      ],
+      "max": [
+        6.2013,
+        2.95,
+        -2.9967
+      ]
+    },
+    {
+      "name": "Bedrooms and bathrooms rear wall / sill.001",
+      "collection": "Structure",
+      "min": [
+        6.2013,
+        0.0,
+        -3.1478
+      ],
+      "max": [
+        6.9866,
+        1.77,
+        -2.9967
+      ]
+    },
+    {
+      "name": "Bedrooms and bathrooms rear wall.002",
+      "collection": "Structure",
+      "min": [
+        6.9866,
+        0.0,
+        -3.1478
+      ],
+      "max": [
+        7.7315,
+        2.95,
+        -2.9967
+      ]
+    },
+    {
+      "name": "Bedrooms and bathrooms rear wall / sill.002",
+      "collection": "Structure",
+      "min": [
+        7.7315,
+        0.0,
+        -3.1478
+      ],
+      "max": [
+        8.557,
+        1.77,
+        -2.9967
+      ]
+    },
+    {
+      "name": "Bedrooms and bathrooms rear wall.003",
+      "collection": "Structure",
+      "min": [
+        8.557,
+        0.0,
+        -3.1478
+      ],
+      "max": [
+        9.1611,
+        2.95,
+        -2.9967
+      ]
+    },
+    {
+      "name": "A-C compartment enclosure",
+      "collection": "Structure",
+      "min": [
+        2.6577,
+        0.0,
+        -9.9722
+      ],
+      "max": [
+        4.1678,
+        2.95,
+        -9.8311
+      ]
+    },
+    {
+      "name": "A-C compartment bedroom edge",
+      "collection": "Structure",
+      "min": [
+        4.0168,
+        0.0,
+        -10.919
+      ],
+      "max": [
+        4.1577,
+        2.95,
+        -9.8311
+      ]
+    },
+    {
+      "name": "A-C compartment living edge",
+      "collection": "Structure",
+      "min": [
+        2.6577,
+        0.0,
+        -10.919
+      ],
+      "max": [
+        2.7987,
+        2.95,
+        -10.7176
+      ]
+    },
+    {
+      "name": "A-C compartment living edge.001",
+      "collection": "Structure",
+      "min": [
+        2.6577,
+        0.0,
+        -10.0125
+      ],
+      "max": [
+        2.7987,
+        2.95,
+        -9.8916
+      ]
+    },
+    {
+      "name": "Bedroom 2 west partition",
+      "collection": "Structure",
+      "min": [
+        3.1611,
+        0.0,
+        -9.8311
+      ],
+      "max": [
+        3.302,
+        2.95,
+        -6.8899
+      ]
+    },
+    {
+      "name": "Bedroom 2 east partition",
+      "collection": "Structure",
+      "min": [
+        6.0201,
+        0.0,
+        -10.919
+      ],
+      "max": [
+        6.1611,
+        2.95,
+        -6.8899
+      ]
+    },
+    {
+      "name": "Bedroom 2 hallway partition",
+      "collection": "Structure",
+      "min": [
+        3.1611,
+        0.0,
+        -7.0309
+      ],
+      "max": [
+        5.0738,
+        2.95,
+        -6.8899
+      ]
+    },
+    {
+      "name": "Bedroom 2 hallway partition.001",
+      "collection": "Structure",
+      "min": [
+        5.8792,
+        0.0,
+        -7.0309
+      ],
+      "max": [
+        6.1611,
+        2.95,
+        -6.8899
+      ]
+    },
+    {
+      "name": "Master bedroom hallway partition",
+      "collection": "Structure",
+      "min": [
+        6.1611,
+        0.0,
+        -7.0309
+      ],
+      "max": [
+        7.2886,
+        2.95,
+        -6.8899
+      ]
+    },
+    {
+      "name": "Master bedroom entry",
+      "collection": "Structure",
+      "min": [
+        7.1728,
+        0.0,
+        -6.9704
+      ],
+      "max": [
+        7.3238,
+        2.95,
+        -6.7891
+      ]
+    },
+    {
+      "name": "Master bedroom entry.001",
+      "collection": "Structure",
+      "min": [
+        7.1728,
+        0.0,
+        -5.8826
+      ],
+      "max": [
+        7.3238,
+        2.95,
+        -5.7214
+      ]
+    },
+    {
+      "name": "Bedroom 3 hallway partition",
+      "collection": "Structure",
+      "min": [
+        3.1611,
+        0.0,
+        -5.7818
+      ],
+      "max": [
+        5.0738,
+        2.95,
+        -5.6408
+      ]
+    },
+    {
+      "name": "Bedroom 3 hallway partition.001",
+      "collection": "Structure",
+      "min": [
+        5.8792,
+        0.0,
+        -5.7818
+      ],
+      "max": [
+        6.1409,
+        2.95,
+        -5.6408
+      ]
+    },
+    {
+      "name": "Bedroom 3 west partition",
+      "collection": "Structure",
+      "min": [
+        3.1611,
+        0.0,
+        -5.7818
+      ],
+      "max": [
+        3.302,
+        2.95,
+        -3.0017
+      ]
+    },
+    {
+      "name": "Bedroom 3 east partition",
+      "collection": "Structure",
+      "min": [
+        5.9899,
+        0.0,
+        -5.7818
+      ],
+      "max": [
+        6.1309,
+        2.95,
+        -3.0017
+      ]
+    },
+    {
+      "name": "Bath 2 entry wall",
+      "collection": "Structure",
+      "min": [
+        6.1409,
+        0.0,
+        -5.7818
+      ],
+      "max": [
+        6.2617,
+        2.95,
+        -5.6408
+      ]
+    },
+    {
+      "name": "Bath 2 entry wall.001",
+      "collection": "Structure",
+      "min": [
+        6.9866,
+        0.0,
+        -5.7818
+      ],
+      "max": [
+        7.5705,
+        2.95,
+        -5.6408
+      ]
+    },
+    {
+      "name": "Master bath entry wall",
+      "collection": "Structure",
+      "min": [
+        7.5705,
+        0.0,
+        -5.7818
+      ],
+      "max": [
+        7.7315,
+        2.95,
+        -5.6408
+      ]
+    },
+    {
+      "name": "Master bath entry wall.001",
+      "collection": "Structure",
+      "min": [
+        8.4966,
+        0.0,
+        -5.7818
+      ],
+      "max": [
+        9.1611,
+        2.95,
+        -5.6408
+      ]
+    },
+    {
+      "name": "Bathroom dividing wall",
+      "collection": "Structure",
+      "min": [
+        7.5101,
+        0.0,
+        -5.7818
+      ],
+      "max": [
+        7.6309,
+        2.95,
+        -3.0823
+      ]
+    },
+    {
+      "name": "Yard kitchen partition",
+      "collection": "Structure",
+      "min": [
+        4.656,
+        0.0,
+        -3.0017
+      ],
+      "max": [
+        4.807,
+        2.95,
+        -1.9743
+      ]
+    },
+    {
+      "name": "Yard kitchen partition.001",
+      "collection": "Structure",
+      "min": [
+        4.656,
+        0.0,
+        -1.1483
+      ],
+      "max": [
+        4.807,
+        2.95,
+        -1.0274
+      ]
+    },
+    {
+      "name": "Yard kitchen partition / sill",
+      "collection": "Structure",
+      "min": [
+        4.656,
+        0.0,
+        -1.0274
+      ],
+      "max": [
+        4.807,
+        1.07,
+        -0.3022
+      ]
+    },
+    {
+      "name": "Yard kitchen partition.002",
+      "collection": "Structure",
+      "min": [
+        4.656,
+        0.0,
+        -0.3022
+      ],
+      "max": [
+        4.807,
+        2.95,
+        -0.1007
+      ]
+    },
+    {
+      "name": "Bath 2 boxed service riser",
+      "collection": "Structure",
+      "min": [
+        7.1678,
+        0.0,
+        -4.1299
+      ],
+      "max": [
+        7.5101,
+        2.55,
+        -3.1427
+      ]
+    },
+    {
+      "name": "Master bath boxed service riser",
+      "collection": "Structure",
+      "min": [
+        8.6577,
+        0.0,
+        -4.1299
+      ],
+      "max": [
+        9.0201,
+        2.55,
+        -3.1427
+      ]
+    },
+    {
+      "name": "A-C ledge parapet",
+      "collection": "Structure",
+      "min": [
+        6.6846,
+        0.015,
+        -3.0017
+      ],
+      "max": [
+        6.745,
+        1.115,
+        -0.1813
+      ]
+    },
+    {
+      "name": "Kitchen cabinet carcass",
+      "collection": "Kitchen",
+      "min": [
+        2.0134,
+        0.08,
+        -0.7913
+      ],
+      "max": [
+        4.6309,
+        0.83,
+        -0.1913
+      ]
+    },
+    {
+      "name": "Kitchen / base door 1",
+      "collection": "Kitchen",
+      "min": [
+        2.0164,
+        0.156,
+        -0.8118
+      ],
+      "max": [
+        2.5339,
+        0.82,
+        -0.7908
+      ]
+    },
+    {
+      "name": "Kitchen / base door 2",
+      "collection": "Kitchen",
+      "min": [
+        2.5399,
+        0.156,
+        -0.8118
+      ],
+      "max": [
+        3.0574,
+        0.82,
+        -0.7908
+      ]
+    },
+    {
+      "name": "Kitchen / base door 3",
+      "collection": "Kitchen",
+      "min": [
+        3.0634,
+        0.156,
+        -0.8118
+      ],
+      "max": [
+        3.5809,
+        0.82,
+        -0.7908
+      ]
+    },
+    {
+      "name": "Kitchen / drawer 1",
+      "collection": "Kitchen",
+      "min": [
+        3.5869,
+        0.1925,
+        -0.8118
+      ],
+      "max": [
+        4.1044,
+        0.3875,
+        -0.7908
+      ]
+    },
+    {
+      "name": "Kitchen / drawer 2",
+      "collection": "Kitchen",
+      "min": [
+        3.5869,
+        0.4035,
+        -0.8118
+      ],
+      "max": [
+        4.1044,
+        0.5985,
+        -0.7908
+      ]
+    },
+    {
+      "name": "Kitchen / drawer 3",
+      "collection": "Kitchen",
+      "min": [
+        3.5869,
+        0.6145,
+        -0.8118
+      ],
+      "max": [
+        4.1044,
+        0.8095,
+        -0.7908
+      ]
+    },
+    {
+      "name": "Kitchen / base door 5",
+      "collection": "Kitchen",
+      "min": [
+        4.1104,
+        0.156,
+        -0.8118
+      ],
+      "max": [
+        4.6279,
+        0.82,
+        -0.7908
+      ]
+    },
+    {
+      "name": "Kitchen pale solid worktop",
+      "collection": "Kitchen",
+      "min": [
+        2.0059,
+        0.8425,
+        -0.8513
+      ],
+      "max": [
+        4.6384,
+        0.8975,
+        -0.1813
+      ]
+    },
+    {
+      "name": "Bath 2 / concealed cistern ledge",
+      "collection": "Bath 2",
+      "min": [
+        7.3801,
+        0.035,
+        -5.6408
+      ],
+      "max": [
+        7.5101,
+        0.985,
+        -4.1299
+      ]
+    },
+    {
+      "name": "Bath 2 / ledge cap",
+      "collection": "Bath 2",
+      "min": [
+        7.3601,
+        0.985,
+        -5.6408
+      ],
+      "max": [
+        7.5101,
+        1.007,
+        -4.1299
+      ]
+    },
+    {
+      "name": "Bath 2 basin / ceramic basin",
+      "collection": "Bath 2",
+      "min": [
+        6.9101,
+        0.725,
+        -5.4173
+      ],
+      "max": [
+        7.3701,
+        0.88,
+        -4.8973
+      ]
+    },
+    {
+      "name": "Bath 2 WC / bowl",
+      "collection": "Bath 2",
+      "min": [
+        6.6951,
+        0.08,
+        -4.7178
+      ],
+      "max": [
+        7.3051,
+        0.42,
+        -4.3478
+      ]
+    },
+    {
+      "name": "Bath 2 WC / cistern",
+      "collection": "Bath 2",
+      "min": [
+        7.2101,
+        0.41,
+        -4.7103
+      ],
+      "max": [
+        7.3801,
+        0.84,
+        -4.3553
+      ]
+    },
+    {
+      "name": "Bath 2 WC / cistern lid",
+      "collection": "Bath 2",
+      "min": [
+        7.2041,
+        0.837,
+        -4.7168
+      ],
+      "max": [
+        7.3861,
+        0.863,
+        -4.3488
+      ]
+    },
+    {
+      "name": "Bath 2 WC / seat",
+      "collection": "Bath 2",
+      "min": [
+        6.7081,
+        0.418,
+        -4.7153
+      ],
+      "max": [
+        7.2881,
+        0.446,
+        -4.3503
+      ]
+    },
+    {
+      "name": "Bath 2 WC / lid",
+      "collection": "Bath 2",
+      "min": [
+        6.7171,
+        0.44,
+        -4.7118
+      ],
+      "max": [
+        7.2871,
+        0.464,
+        -4.3538
+      ]
+    },
+    {
+      "name": "Master Bath / concealed cistern ledge",
+      "collection": "Master Bath",
+      "min": [
+        8.8901,
+        0.035,
+        -5.6408
+      ],
+      "max": [
+        9.0201,
+        0.985,
+        -4.1299
+      ]
+    },
+    {
+      "name": "Master Bath / ledge cap",
+      "collection": "Master Bath",
+      "min": [
+        8.8701,
+        0.985,
+        -5.6408
+      ],
+      "max": [
+        9.0201,
+        1.007,
+        -4.1299
+      ]
+    },
+    {
+      "name": "Master Bath basin / ceramic basin",
+      "collection": "Master Bath",
+      "min": [
+        8.4201,
+        0.725,
+        -5.4173
+      ],
+      "max": [
+        8.8801,
+        0.88,
+        -4.8973
+      ]
+    },
+    {
+      "name": "Master Bath WC / bowl",
+      "collection": "Master Bath",
+      "min": [
+        8.2051,
+        0.08,
+        -4.7178
+      ],
+      "max": [
+        8.8151,
+        0.42,
+        -4.3478
+      ]
+    },
+    {
+      "name": "Master Bath WC / cistern",
+      "collection": "Master Bath",
+      "min": [
+        8.7201,
+        0.41,
+        -4.7103
+      ],
+      "max": [
+        8.8901,
+        0.84,
+        -4.3553
+      ]
+    },
+    {
+      "name": "Master Bath WC / cistern lid",
+      "collection": "Master Bath",
+      "min": [
+        8.7141,
+        0.837,
+        -4.7168
+      ],
+      "max": [
+        8.8961,
+        0.863,
+        -4.3488
+      ]
+    },
+    {
+      "name": "Master Bath WC / seat",
+      "collection": "Master Bath",
+      "min": [
+        8.2181,
+        0.418,
+        -4.7153
+      ],
+      "max": [
+        8.7981,
+        0.446,
+        -4.3503
+      ]
+    },
+    {
+      "name": "Master Bath WC / lid",
+      "collection": "Master Bath",
+      "min": [
+        8.2271,
+        0.44,
+        -4.7118
+      ],
+      "max": [
+        8.7971,
+        0.464,
+        -4.3538
+      ]
+    }
+  ]
+}

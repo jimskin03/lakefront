@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lakefront Type D2 — Interactive 3D Walkthrough</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene-canvas"></canvas>
+
+      <!-- Floating 3D labels container (Floor Plan dimensions & Measure readouts) -->
+      <div id="labels-layer"></div>
+
+      <!-- Loading screen -->
+      <div id="loading-overlay">
+        <div class="loading-card">
+          <div class="brand-mark">LAKEFRONT <span>TYPE D2</span></div>
+          <p class="loading-sub">1:1 Interactive Architectural Walkthrough · 9.000 × 10.778 m</p>
+          <div class="progress-track"><div id="loading-bar" class="progress-fill"></div></div>
+          <div id="loading-text" class="loading-status">Loading 3D apartment model…</div>
+        </div>
+      </div>
+
+      <!-- Top Navigation Bar -->
+      <header class="hud-topbar glass">
+        <div class="topbar-left">
+          <div class="logo-title">LAKEFRONT</div>
+          <div class="logo-meta">Type D2 · 9.000 × 10.778 m</div>
+        </div>
+
+        <nav class="mode-tabs" role="tablist" aria-label="View modes">
+          <button class="mode-btn active" data-mode="walk" title="First-person walkthrough">Walk</button>
+          <button class="mode-btn" data-mode="dollhouse" title="3D cutaway orbit view">Dollhouse</button>
+          <button class="mode-btn" data-mode="plan" title="Overhead floor plan view">Plan</button>
+        </nav>
+
+        <div class="topbar-right">
+          <button id="btn-measure" class="tool-btn" title="Laser tape measure (M)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 6L6 21l-3-3L18 3l3 3zM7.5 13.5l2 2M11 10l2 2M14.5 6.5l2 2"/>
+            </svg>
+            <span>Measure</span>
+          </button>
+          <button id="btn-toggle-drawer" class="tool-btn active" title="Toggle customizer panel">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span>Customize</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Room Teleport Strip -->
+      <div id="room-bar" class="room-bar glass"></div>
+
+      <!-- Collapsible Cutaway Height Bar (visible in Dollhouse / Plan) -->
+      <div id="cutaway-bar" class="cutaway-bar glass hidden">
+        <label for="cutaway-slider">Cutaway</label>
+        <input id="cutaway-slider" type="range" min="0.4" max="3.05" step="0.05" value="1.15" />
+        <span id="cutaway-val">1.15 m</span>
+      </div>
+
+      <!-- Measure Active Toast -->
+      <div id="measure-bar" class="measure-bar glass hidden">
+        <span id="measure-prompt">Click two surfaces to measure (M to exit)</span>
+        <button id="btn-clear-measures" class="mini-btn">Clear All</button>
+      </div>
+
+      <!-- Right Customizer Drawer -->
+      <aside id="drawer" class="drawer glass">
+        <div class="drawer-tabs">
+          <button class="dtab active" data-tab="finishes">Finishes</button>
+          <button class="dtab" data-tab="modules">Modules</button>
+          <button class="dtab" data-tab="furnish">Furnish</button>
+          <button class="dtab" data-tab="lighting">Lighting</button>
+        </div>
+
+        <div class="drawer-body">
+          <section class="dpanel active" data-panel="finishes" id="panel-finishes"></section>
+          <section class="dpanel" data-panel="modules" id="panel-modules"></section>
+          <section class="dpanel" data-panel="furnish" id="panel-furnish"></section>
+          <section class="dpanel" data-panel="lighting" id="panel-lighting"></section>
+        </div>
+
+        <div class="drawer-footer">
+          <button id="btn-export-config" class="mini-btn">Export JSON</button>
+          <label class="mini-btn file-label">
+            Import JSON
+            <input id="input-import-config" type="file" accept="application/json" hidden />
+          </label>
+          <button id="btn-reset-all" class="mini-btn danger">Reset</button>
+        </div>
+      </aside>
+
+      <!-- Bottom-Left Interactive 2D Minimap -->
+      <div class="minimap-wrap glass">
+        <canvas id="minimap" width="180" height="214"></canvas>
+        <div class="minimap-caption">Click map to walk</div>
+      </div>
+
+      <!-- Center Walk Crosshair -->
+      <div id="crosshair" class="crosshair"></div>
+
+      <!-- Bottom Controls Hint Bar -->
+      <div id="hint-bar" class="hint-bar glass">
+        <span id="hint-text">WASD / Arrows: Walk · Drag or Click: Look · Shift: Sprint · E: Toggle Door · M: Measure</span>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

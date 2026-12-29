@@ -1,11 +1,15 @@
 {
   "status": "PASS",
-  "file": "Lakefront_Home.blend",
-  "overall_slab_dimensions_m": [
-    9.0,
-    10.778
+  "file": "/home/xhacker/Projects/lakefront/Lakefront_Home.blend",
+  "gridline_dimensions_m": [
+    9.0101,
+    10.7579
   ],
-  "main_scene_object_count": 913,
+  "outer_slab_dimensions_m": [
+    9.1611,
+    10.919
+  ],
+  "main_scene_object_count": 933,
   "door_leaf_count": 8,
   "scenes": [
     "01 - Full apartment",
