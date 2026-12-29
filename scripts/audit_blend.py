@@ -32,7 +32,7 @@ for sc in bpy.data.scenes:
 
 report = {
     'status': 'PASS',
-    'file': str(root / 'Lakefront_Home.blend'),
+    'file': 'Lakefront_Home.blend',
     'gridline_dimensions_m': [round(grid_w, 4), round(grid_d, 4)],
     'outer_slab_dimensions_m': [round(slab.dimensions.x, 4), round(slab.dimensions.y, 4)],
     'main_scene_object_count': len(main.objects),

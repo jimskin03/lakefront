@@ -4,12 +4,15 @@ import * as THREE from 'three';
 
 export class HUD {
   constructor(ctx) {
-    this.ctx = ctx; // { rooms, metadata, sceneManager, modelLoader, materialManager, doorController, walkControls, measureTool, furnitureManager }
+    this.ctx = ctx;
     this.labelsLayer = document.getElementById('labels-layer');
     this.roomLabels = [];
     this.minimapCanvas = document.getElementById('minimap');
     this.minimapCtx = this.minimapCanvas.getContext('2d');
     this.activeRoomKey = 'living';
+    this._projVec = new THREE.Vector3();
+    this._lastMapState = { x: NaN, z: NaN, angle: NaN };
+    this._toastTimer = null;
 
     this._buildTopControls();
     this._buildRoomBar();
@@ -19,6 +22,7 @@ export class HUD {
     this._buildLightingPanel();
     this._buildFooterActions();
     this._buildFloorPlanLabels();
+    this._buildMinimapBackground();
     this._bindMinimap();
   }
 
@@ -30,29 +34,41 @@ export class HUD {
     const crosshair = document.getElementById('crosshair');
     const hintText = document.getElementById('hint-text');
 
-    modeBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const mode = btn.dataset.mode;
-        modeBtns.forEach((b) => b.classList.toggle('active', b === btn));
-        this.ctx.walkControls.setMode(mode);
-
-        if (mode === 'walk') {
-          this.ctx.materialManager.setCutaway(false);
-          this.ctx.modelLoader.setCollectionVisible('Ceilings', this._getCeilingToggle());
-          cutawayBar.classList.add('hidden');
-          crosshair.classList.remove('hidden');
-          hintText.textContent = 'WASD / Arrows: Walk · Drag or Click: Look · Shift: Sprint · E: Toggle Door · M: Measure';
-        } else {
-          const h = parseFloat(cutawaySlider.value);
-          this.ctx.materialManager.setCutaway(true, h);
-          this.ctx.modelLoader.setCollectionVisible('Ceilings', false);
-          cutawayBar.classList.remove('hidden');
-          crosshair.classList.add('hidden');
-          hintText.textContent = mode === 'plan'
-            ? 'Drag: Pan/Orbit · Scroll: Zoom · Click Minimap: Walk · M: Measure'
-            : 'Drag: Orbit · Right-drag: Pan · Scroll: Zoom · Click Door: Open/Close';
-        }
+    this._setMode = (mode) => {
+      modeBtns.forEach((b) => {
+        const active = b.dataset.mode === mode;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
       });
+      this.ctx.walkControls.setMode(mode);
+
+      const ceilInput = document.getElementById('layer-toggle-Ceilings');
+      const ceilRow = ceilInput?.closest('.toggle-row');
+
+      if (mode === 'walk') {
+        this.ctx.materialManager.setCutaway(false);
+        if (ceilInput) ceilInput.disabled = false;
+        ceilRow?.classList.remove('disabled');
+        this.ctx.modelLoader.setCollectionVisible('Ceilings', this._getCeilingToggle());
+        cutawayBar.classList.add('hidden');
+        crosshair.classList.remove('hidden');
+        hintText.textContent = 'WASD / Arrows: Walk · Drag: Look · Shift: Sprint · E: Toggle Door · M: Measure';
+      } else {
+        const h = parseFloat(cutawaySlider.value);
+        this.ctx.materialManager.setCutaway(true, h);
+        if (ceilInput) ceilInput.disabled = true;
+        ceilRow?.classList.add('disabled');
+        this.ctx.modelLoader.setCollectionVisible('Ceilings', false);
+        cutawayBar.classList.remove('hidden');
+        crosshair.classList.add('hidden');
+        hintText.textContent = mode === 'plan'
+          ? 'Drag: Pan/Orbit · Scroll: Zoom · Click Minimap: Walk · M: Measure'
+          : 'Drag: Orbit · Right-drag: Pan · Scroll: Zoom · Click Door: Open/Close';
+      }
+    };
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => this._setMode(btn.dataset.mode));
     });
 
     cutawaySlider.addEventListener('input', () => {
@@ -65,16 +81,19 @@ export class HUD {
     const btnMeasure = document.getElementById('btn-measure');
     const measureBar = document.getElementById('measure-bar');
     btnMeasure.addEventListener('click', () => {
-      const next = !this.ctx.measureTool.active;
-      this.setMeasureActive(next);
+      this.setMeasureActive(!this.ctx.measureTool.active);
     });
     document.getElementById('btn-clear-measures').addEventListener('click', () => {
       this.ctx.measureTool.clear();
     });
 
-    // Drawer toggle & tabs
+    // Drawer toggle & tabs (start collapsed on small screens so canvas stays visible)
     const drawer = document.getElementById('drawer');
     const btnDrawer = document.getElementById('btn-toggle-drawer');
+    if (window.innerWidth <= 900) {
+      drawer.classList.add('collapsed');
+      btnDrawer.classList.remove('active');
+    }
     btnDrawer.addEventListener('click', () => {
       const collapsed = drawer.classList.toggle('collapsed');
       btnDrawer.classList.toggle('active', !collapsed);
@@ -106,6 +125,23 @@ export class HUD {
     }
   }
 
+  cancelActiveTools() {
+    this.setMeasureActive(false);
+    this.ctx.furnitureManager.setPlacing(null);
+    this._refreshFurnishSelection();
+    this.ctx.furnitureManager.select(null);
+  }
+
+  showToast(message, isError = false) {
+    const el = document.getElementById('status-toast');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.toggle('error', isError);
+    el.classList.remove('hidden');
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+  }
+
   _getCeilingToggle() {
     const el = document.getElementById('layer-toggle-Ceilings');
     return el ? el.checked : true;
@@ -114,25 +150,35 @@ export class HUD {
   _buildRoomBar() {
     const bar = document.getElementById('room-bar');
     bar.innerHTML = '';
+    this.roomButtons = new Map();
     for (const room of this.ctx.rooms) {
       const btn = document.createElement('button');
       btn.className = `room-chip ${room.key === this.activeRoomKey ? 'active' : ''}`;
       btn.textContent = room.label;
       btn.title = room.dimsText ? `${room.label} (${room.dimsText})` : room.label;
       btn.addEventListener('click', () => {
-        this.activeRoomKey = room.key;
-        bar.querySelectorAll('.room-chip').forEach((c) => c.classList.toggle('active', c === btn));
-        // Switch to walk mode seamlessly
-        document.querySelector('.mode-btn[data-mode="walk"]').click();
+        this._setActiveRoomChip(room.key);
+        this._setMode('walk');
         this.ctx.walkControls.teleport(room.spawn, room.look);
       });
       bar.appendChild(btn);
+      this.roomButtons.set(room.key, btn);
+    }
+  }
+
+  _setActiveRoomChip(key) {
+    if (key === this.activeRoomKey) return;
+    this.activeRoomKey = key;
+    for (const [k, btn] of this.roomButtons) {
+      btn.classList.toggle('active', k === key);
     }
   }
 
   _buildFinishesPanel() {
     const panel = document.getElementById('panel-finishes');
     panel.innerHTML = '';
+    this.finishLabels = new Map();
+
     for (const cat of FINISH_CATEGORIES) {
       const wrap = document.createElement('div');
       const title = document.createElement('div');
@@ -145,6 +191,7 @@ export class HUD {
       const lbl = document.createElement('div');
       lbl.className = 'swatch-label';
       lbl.textContent = cat.presets[0].label;
+      this.finishLabels.set(cat.key, lbl);
 
       for (const p of cat.presets) {
         const b = document.createElement('button');
@@ -199,6 +246,9 @@ export class HUD {
       lbl.innerHTML = `<span>${layer.label}</span><input type="checkbox" id="layer-toggle-${layer.key}" ${layer.defaultVisible ? 'checked' : ''} />`;
       const input = lbl.querySelector('input');
       input.addEventListener('change', () => {
+        if (layer.key === 'Ceilings' && this.ctx.walkControls.mode !== 'walk') {
+          return;
+        }
         this.ctx.modelLoader.setCollectionVisible(layer.key, input.checked);
       });
       list.appendChild(lbl);
@@ -261,16 +311,17 @@ export class HUD {
     const countEl = document.createElement('div');
     countEl.className = 'note-box';
     countEl.id = 'furnish-status';
-    countEl.textContent = '0 items placed · Auto-saved locally';
     panel.appendChild(countEl);
 
-    this.ctx.furnitureManager.onChange = () => {
+    const refreshStatus = () => {
       const n = this.ctx.furnitureManager.items.length;
       const sel = this.ctx.furnitureManager.selected;
       countEl.textContent = sel
-        ? `Selected: ${sel.catalogId} · ${n} placed`
+        ? `Selected: ${sel.name} · ${n} placed`
         : `${n} item${n === 1 ? '' : 's'} placed · Auto-saved locally`;
     };
+    this.ctx.furnitureManager.onChange = refreshStatus;
+    refreshStatus();
   }
 
   _refreshFurnishSelection() {
@@ -288,18 +339,16 @@ export class HUD {
     pWrap.innerHTML = '<div class="group-title">Time of Day</div>';
     const row = document.createElement('div');
     row.className = 'btn-row';
+    this.lightingRow = row;
+
     for (const p of LIGHTING_PRESETS) {
       const b = document.createElement('button');
       b.className = `mini-btn ${p.id === 'daylight' ? 'active' : ''}`;
       b.textContent = p.label;
       b.dataset.id = p.id;
       b.addEventListener('click', () => {
-        const applied = this.ctx.sceneManager.applyLightingPreset(p.id);
-        row.querySelectorAll('.mini-btn').forEach((x) => x.classList.toggle('active', x === b));
-        document.getElementById('sun-azim').value = applied.sunAzimuth;
-        document.getElementById('sun-azim-val').textContent = `${applied.sunAzimuth}°`;
-        document.getElementById('exp-slider').value = applied.exposure;
-        document.getElementById('exp-val').textContent = applied.exposure.toFixed(2);
+        this.ctx.sceneManager.applyLightingPreset(p.id);
+        this._syncLightingUI();
       });
       row.appendChild(b);
     }
@@ -346,6 +395,7 @@ export class HUD {
       a.download = 'lakefront-layout.json';
       a.click();
       URL.revokeObjectURL(url);
+      this.showToast('Exported lakefront-layout.json');
     });
 
     document.getElementById('input-import-config').addEventListener('change', async (e) => {
@@ -353,7 +403,10 @@ export class HUD {
       if (!file) return;
       try {
         const cfg = JSON.parse(await file.text());
-        if (cfg.finishes) {
+        if (!cfg || typeof cfg !== 'object') {
+          throw new Error('JSON must be an object');
+        }
+        if (cfg.finishes && typeof cfg.finishes === 'object') {
           for (const [k, v] of Object.entries(cfg.finishes)) {
             this.ctx.materialManager.applyFinish(k, v);
           }
@@ -361,14 +414,21 @@ export class HUD {
         }
         if (cfg.lighting?.preset) {
           this.ctx.sceneManager.applyLightingPreset(cfg.lighting.preset);
-          if (typeof cfg.lighting.sunAzimuth === 'number') this.ctx.sceneManager.setSunAzimuth(cfg.lighting.sunAzimuth);
-          if (typeof cfg.lighting.exposure === 'number') this.ctx.sceneManager.setExposure(cfg.lighting.exposure);
+          if (typeof cfg.lighting.sunAzimuth === 'number') {
+            this.ctx.sceneManager.setSunAzimuth(cfg.lighting.sunAzimuth);
+          }
+          if (typeof cfg.lighting.exposure === 'number') {
+            this.ctx.sceneManager.setExposure(cfg.lighting.exposure);
+          }
+          this._syncLightingUI();
         }
-        if (cfg.furniture) {
+        if (Array.isArray(cfg.furniture)) {
           this.ctx.furnitureManager.loadData(cfg.furniture);
         }
+        this.showToast('Imported layout configuration');
       } catch (err) {
         console.error('Invalid config JSON', err);
+        this.showToast('Invalid JSON layout file', true);
       }
       e.target.value = '';
     });
@@ -378,9 +438,25 @@ export class HUD {
         this.ctx.materialManager.applyFinish(cat.key, cat.defaultId);
       }
       this._syncFinishUI();
+
       this.ctx.sceneManager.applyLightingPreset('daylight');
+      this._syncLightingUI();
+
+      for (const layer of MODULE_LAYERS) {
+        const input = document.getElementById(`layer-toggle-${layer.key}`);
+        if (input) input.checked = layer.defaultVisible;
+        if (layer.key === 'Ceilings' && this.ctx.walkControls.mode !== 'walk') {
+          this.ctx.modelLoader.setCollectionVisible(layer.key, false);
+        } else {
+          this.ctx.modelLoader.setCollectionVisible(layer.key, layer.defaultVisible);
+        }
+      }
+
+      this.ctx.doorController.resetDoors();
+      this.cancelActiveTools();
       this.ctx.furnitureManager.clearAll();
       this.ctx.measureTool.clear();
+      this.showToast('Reset finishes, lighting, layers & layout');
     });
   }
 
@@ -389,6 +465,30 @@ export class HUD {
     document.querySelectorAll('.swatch-btn').forEach((b) => {
       b.classList.toggle('active', active[b.dataset.cat] === b.dataset.id);
     });
+    for (const cat of FINISH_CATEGORIES) {
+      const preset = cat.presets.find((p) => p.id === active[cat.key]) || cat.presets[0];
+      const lbl = this.finishLabels.get(cat.key);
+      if (lbl) lbl.textContent = preset.label;
+    }
+  }
+
+  _syncLightingUI() {
+    const sm = this.ctx.sceneManager;
+    this.lightingRow?.querySelectorAll('.mini-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.id === sm.currentPreset.id);
+    });
+    const azInput = document.getElementById('sun-azim');
+    const azVal = document.getElementById('sun-azim-val');
+    if (azInput && azVal) {
+      azInput.value = Math.round(sm.sunAzimuth);
+      azVal.textContent = `${Math.round(sm.sunAzimuth)}°`;
+    }
+    const expInput = document.getElementById('exp-slider');
+    const expVal = document.getElementById('exp-val');
+    if (expInput && expVal) {
+      expInput.value = sm.exposure.toFixed(2);
+      expVal.textContent = sm.exposure.toFixed(2);
+    }
   }
 
   _buildFloorPlanLabels() {
@@ -403,14 +503,53 @@ export class HUD {
     }
   }
 
+  _buildMinimapBackground() {
+    const w = this.minimapCanvas.width;
+    const h = this.minimapCanvas.height;
+    const bg = document.createElement('canvas');
+    bg.width = w;
+    bg.height = h;
+    const ctx = bg.getContext('2d');
+
+    ctx.fillStyle = 'rgba(12, 16, 20, 0.85)';
+    ctx.fillRect(0, 0, w, h);
+
+    const outline = this.ctx.metadata.outline_2d || [];
+    if (outline.length) {
+      ctx.beginPath();
+      outline.forEach(([ox, oz], idx) => {
+        const pt = this._worldToMap(ox, oz);
+        if (idx === 0) ctx.moveTo(pt.px, pt.py);
+        else ctx.lineTo(pt.px, pt.py);
+      });
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.lineWidth = 1;
+    for (const r of this.ctx.rooms) {
+      if (r.key === 'entrance' || r.key === 'hallway') continue;
+      const p1 = this._worldToMap(r.box.min[0], r.box.min[2]);
+      const p2 = this._worldToMap(r.box.max[0], r.box.max[2]);
+      ctx.strokeRect(p1.px, p1.py, p2.px - p1.px, p2.py - p1.py);
+    }
+    this._minimapBg = bg;
+  }
+
   _bindMinimap() {
     this.minimapCanvas.addEventListener('click', (e) => {
       const rect = this.minimapCanvas.getBoundingClientRect();
       const px = ((e.clientX - rect.left) / rect.width) * this.minimapCanvas.width;
       const py = ((e.clientY - rect.top) / rect.height) * this.minimapCanvas.height;
       const { x, z } = this._mapToWorld(px, py);
-      document.querySelector('.mode-btn[data-mode="walk"]').click();
-      this.ctx.walkControls.teleport2D(x, z);
+      if (this.ctx.walkControls.teleport2D(x, z)) {
+        this._setMode('walk');
+      }
     });
   }
 
@@ -447,6 +586,23 @@ export class HUD {
     };
   }
 
+  _updateActiveRoom(camPos) {
+    if (this.ctx.walkControls.mode !== 'walk') return;
+    // Prefer specific rooms over overlapping entrance/living
+    for (const r of this.ctx.rooms) {
+      if (r.key === 'entrance') continue;
+      if (
+        camPos.x >= r.box.min[0] &&
+        camPos.x <= r.box.max[0] &&
+        camPos.z >= r.box.min[2] &&
+        camPos.z <= r.box.max[2]
+      ) {
+        this._setActiveRoomChip(r.key);
+        return;
+      }
+    }
+  }
+
   update() {
     // Update floating Plan room labels
     const showPlanLabels = this.ctx.walkControls.mode === 'plan';
@@ -454,52 +610,44 @@ export class HUD {
     const h = window.innerHeight;
     for (const rl of this.roomLabels) {
       if (!showPlanLabels) {
-        rl.el.style.display = 'none';
+        if (rl.el.style.display !== 'none') rl.el.style.display = 'none';
         continue;
       }
-      const p = rl.pos.clone().project(this.ctx.sceneManager.camera);
-      rl.el.style.display = 'block';
-      rl.el.style.left = `${(p.x * 0.5 + 0.5) * w}px`;
-      rl.el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`;
+      this._projVec.copy(rl.pos).project(this.ctx.sceneManager.camera);
+      if (this._projVec.z > 1 || this._projVec.z < -1) {
+        rl.el.style.display = 'none';
+      } else {
+        rl.el.style.display = 'block';
+        rl.el.style.left = `${(this._projVec.x * 0.5 + 0.5) * w}px`;
+        rl.el.style.top = `${(-this._projVec.y * 0.5 + 0.5) * h}px`;
+      }
     }
 
-    // Update live 2D Minimap
-    const ctx = this.minimapCtx;
-    ctx.clearRect(0, 0, this.minimapCanvas.width, this.minimapCanvas.height);
-    ctx.fillStyle = 'rgba(12, 16, 20, 0.85)';
-    ctx.fillRect(0, 0, this.minimapCanvas.width, this.minimapCanvas.height);
-
-    const outline = this.ctx.metadata.outline_2d || [];
-    if (outline.length) {
-      ctx.beginPath();
-      outline.forEach(([ox, oz], idx) => {
-        const pt = this._worldToMap(ox, oz);
-        if (idx === 0) ctx.moveTo(pt.px, pt.py);
-        else ctx.lineTo(pt.px, pt.py);
-      });
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
-
-    // Draw room dividers subtly
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-    ctx.lineWidth = 1;
-    for (const r of this.ctx.rooms) {
-      if (r.key === 'entrance' || r.key === 'hallway') continue;
-      const p1 = this._worldToMap(r.box.min[0], r.box.min[2]);
-      const p2 = this._worldToMap(r.box.max[0], r.box.max[2]);
-      ctx.strokeRect(p1.px, p1.py, p2.px - p1.px, p2.py - p1.py);
-    }
-
-    // Player dot & FOV cone
+    // Update live 2D Minimap only when camera position or heading changes
     const camPos = this.ctx.sceneManager.camera.position;
-    const pl = this._worldToMap(camPos.x, camPos.z);
     const fwd = this.ctx.walkControls.getForward2D();
     const angle = Math.atan2(fwd.z, fwd.x);
+    const prev = this._lastMapState;
+    if (
+      Math.abs(camPos.x - prev.x) < 1e-3 &&
+      Math.abs(camPos.z - prev.z) < 1e-3 &&
+      Math.abs(angle - prev.angle) < 1e-3
+    ) {
+      return;
+    }
+    prev.x = camPos.x;
+    prev.z = camPos.z;
+    prev.angle = angle;
+
+    this._updateActiveRoom(camPos);
+
+    const ctx = this.minimapCtx;
+    ctx.clearRect(0, 0, this.minimapCanvas.width, this.minimapCanvas.height);
+    if (this._minimapBg) {
+      ctx.drawImage(this._minimapBg, 0, 0);
+    }
+
+    const pl = this._worldToMap(camPos.x, camPos.z);
     ctx.beginPath();
     ctx.moveTo(pl.px, pl.py);
     ctx.arc(pl.px, pl.py, 22, angle - 0.5, angle + 0.5);

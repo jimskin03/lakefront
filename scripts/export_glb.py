@@ -5,30 +5,31 @@ Run: blender --background Lakefront_Home.blend --python scripts/export_glb.py
 import bpy
 import json
 import math
+import sys
+from collections import defaultdict
 from pathlib import Path
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from calibration import GRID_W, GRID_D, SX, SY, FLOOR_TOP, X, Y, DOOR_SPECS
+
 WEB_MODELS = ROOT / 'web' / 'public' / 'models'
 WEB_DATA = ROOT / 'web' / 'public' / 'data'
 WEB_MODELS.mkdir(parents=True, exist_ok=True)
 WEB_DATA.mkdir(parents=True, exist_ok=True)
 
-# Exact 1:1 gridline calibration constants (must match scripts/build_home.py)
-GRID_W, GRID_D = 9.0, 10.778
-TICK_X1, TICK_X2 = 46.5, 493.5
-TICK_Y1, TICK_Y2 = 91.0, 626.0
-SX = GRID_W / (TICK_X2 - TICK_X1)
-SY = GRID_D / (TICK_Y2 - TICK_Y1)
-ORIGIN_PX, ORIGIN_PY = 42.0, 631.0
-FLOOR_TOP = 0.035
-
-def X(px): return (px - ORIGIN_PX) * SX
-def Y(py): return (ORIGIN_PY - py) * SY
 
 def b2t(x, y, z):
     """Convert Blender Z-up (x, y, z) to Three.js Y-up (x, z, -y)."""
     return [round(float(x), 4), round(float(z), 4), round(float(-y), 4)]
+
+
+def linear_rgb(hexstr):
+    rgb = [int(hexstr[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]
+    return tuple(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in rgb) + (1.0,)
+
 
 def aabb_three(obj):
     pts = [b2t(*(obj.matrix_world @ Vector(c))) for c in obj.bound_box]
@@ -40,17 +41,126 @@ def aabb_three(obj):
         'max': [round(max(xs), 4), round(max(ys), 4), round(max(zs), 4)],
     }
 
-# Door specifications matching build_home.py exactly
-DOOR_SPECS = [
-    dict(name='Entrance', axis='x', a=55, b=111, fixed=553.5, hinge='start', angle=0, inward=1),
-    dict(name='Bedroom 2', axis='x', a=294, b=334, fixed=285.5, hinge='end', angle=76, inward=1),
-    dict(name='Bedroom 3', axis='x', a=294, b=334, fixed=347.5, hinge='end', angle=76, inward=-1),
-    dict(name='Master bedroom', axis='y', a=294, b=339, fixed=402.0, hinge='end', angle=77, inward=1),
-    dict(name='Bath 2', axis='x', a=353, b=389, fixed=347.5, hinge='start', angle=72, inward=-1),
-    dict(name='Master bath', axis='x', a=426, b=464, fixed=347.5, hinge='start', angle=72, inward=-1),
-    dict(name='Yard', axis='y', a=533, b=574, fixed=277.0, hinge='end', angle=75, inward=1),
-    dict(name='A-C compartment', axis='y', a=99, b=134, fixed=177.5, hinge='start', angle=0, inward=-1),
-]
+
+def flatten_procedural_materials():
+    """Replace Blender-only procedural node links with representative linear Base Colors for glTF export.
+
+    This runs in memory only (export_glb.py never saves Lakefront_Home.blend).
+    """
+    fallback_hex = {
+        'Warm limestone porcelain': 'B8B0A2',
+        'Kitchen beige-taupe tile': 'B5A99A',
+        'Bathroom grey porcelain': '7D7F7B',
+        'Bathroom warm porcelain': '9D9A91',
+        'Vertical oak kitchen veneer': '6E5A47',
+    }
+    oak_base = linear_rgb('A2927D')
+
+    for mat in bpy.data.materials:
+        if not mat.node_tree:
+            continue
+        bsdf = mat.node_tree.nodes.get('Principled BSDF')
+        if not bsdf:
+            continue
+
+        target_rgba = None
+        if mat.name in fallback_hex:
+            target_rgba = linear_rgb(fallback_hex[mat.name])
+        elif mat.name.startswith('Oak plank tone '):
+            try:
+                idx = int(mat.name.split()[-1])
+            except ValueError:
+                idx = 3
+            tint = 0.80 + idx * 0.048
+            target_rgba = tuple(min(1.0, c * tint) for c in oak_base[:3]) + (1.0,)
+
+        if target_rgba is not None:
+            bc_input = bsdf.inputs.get('Base Color')
+            if bc_input:
+                for link in list(bc_input.links):
+                    mat.node_tree.links.remove(link)
+                bc_input.default_value = target_rgba
+            norm_input = bsdf.inputs.get('Normal')
+            if norm_input:
+                for link in list(norm_input.links):
+                    mat.node_tree.links.remove(link)
+
+
+def ensure_world_box_uvs(obj):
+    """Generate 1:1 metre world-space box UVs for any mesh lacking TEXCOORD_0."""
+    me = obj.data
+    if me.uv_layers:
+        return False
+    uv_layer = me.uv_layers.new(name='UVMap')
+    mw = obj.matrix_world
+    rot = mw.to_3x3()
+    verts = me.vertices
+    for poly in me.polygons:
+        n = (rot @ poly.normal).normalized()
+        ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
+        for li in poly.loop_indices:
+            co = mw @ verts[me.loops[li].vertex_index].co
+            if az >= ax and az >= ay:
+                uv_layer.data[li].uv = (co.x, co.y)
+            elif ay >= ax:
+                uv_layer.data[li].uv = (co.x, co.z)
+            else:
+                uv_layer.data[li].uv = (co.y, co.z)
+    return True
+
+
+def merge_static_meshes(scene, skip_cols, movable_names):
+    """Apply modifiers and merge single-material static meshes per (collection, material).
+
+    Keeps movable door parts intact by exact name so DoorController can pivot them.
+    """
+    # Convert all mesh objects with modifiers to realized meshes (in-memory only)
+    for col in scene.collection.children:
+        if col.name in skip_cols:
+            continue
+        for o in list(col.objects):
+            if o.type != 'MESH':
+                continue
+            if o.modifiers:
+                bpy.ops.object.select_all(action='DESELECT')
+                o.select_set(True)
+                bpy.context.view_layer.objects.active = o
+                bpy.ops.object.convert(target='MESH')
+            o['lakefront_collection'] = col.name
+            ensure_world_box_uvs(o)
+
+    # Bucket single-material static meshes by (collection, material_name)
+    buckets = defaultdict(list)
+    for col in scene.collection.children:
+        if col.name in skip_cols:
+            continue
+        for o in list(col.objects):
+            if o.type != 'MESH' or o.name in movable_names:
+                continue
+            if len(o.data.polygons) == 0:
+                continue
+            mats = [m for m in o.data.materials if m is not None]
+            if len(mats) != 1:
+                continue
+            buckets[(col.name, mats[0].name)].append(o)
+
+    merged_count = 0
+    for (col_name, mat_name), objs in buckets.items():
+        if len(objs) < 2:
+            continue
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in objs:
+            o.select_set(True)
+        active = objs[0]
+        bpy.context.view_layer.objects.active = active
+        bpy.ops.object.join()
+        active.name = f'{col_name} / {mat_name}'
+        active['lakefront_collection'] = col_name
+        merged_count += len(objs) - 1
+
+    bpy.context.view_layer.update()
+    return merged_count
+
 
 def main():
     scene = bpy.data.scenes['01 - Full apartment']
@@ -95,7 +205,7 @@ def main():
 
     bpy.context.view_layer.update()
 
-    # Collect collision AABBs for walls, risers, parapets, kitchen carcass, and bathroom fixtures
+    # Collect collision AABBs BEFORE merging static meshes
     colliders = []
     for col_name in ('Structure', 'Kitchen', 'Bath 2', 'Master Bath'):
         col = bpy.data.collections.get(col_name)
@@ -105,7 +215,6 @@ def main():
             if o.type != 'MESH':
                 continue
             n = o.name.lower()
-            # Skip wall tiles, lintels above head height, backsplashes, thin trim, shower/drain details
             if any(k in n for k in ('wall tiles', 'tiles left', 'tiles right', 'lintel tiles',
                                     'tiles below', 'tiles above', 'side tiles', 'end tiles',
                                     'backsplash', 'drain', 'hook', 'shower', 'mixer', 'bottle',
@@ -113,17 +222,16 @@ def main():
                                     'drawer channel', 'finger rail', 'upstand', 'sink ')):
                 continue
             box = aabb_three(o)
-            # Only collide with geometry spanning waist height (0.25 .. 1.55 m)
             if box['max'][1] < 0.25 or box['min'][1] > 1.55:
                 continue
-            # Ignore huge flat floor/ground planes just in case
             dx = box['max'][0] - box['min'][0]
             dz = box['max'][2] - box['min'][2]
             if dx > 0.01 and dz > 0.01:
                 colliders.append({'name': o.name, 'collection': col_name, **box})
 
-    # Add solid closed-leaf door metadata with exact Three.js Y-up hinge pivots
+    # Build door metadata with exact Three.js Y-up hinge pivots BEFORE merging
     doors_meta = []
+    movable_names = set()
     door_col = bpy.data.collections.get('Doors')
     door_obj_names = [o.name for o in door_col.objects if o.type == 'MESH'] if door_col else []
     for spec in DOOR_SPECS:
@@ -132,25 +240,17 @@ def main():
         hinge, angle, inward = spec['hinge'], spec['angle'], spec['inward']
         hx = X(a if hinge == 'start' else b) if axis == 'x' else X(fixed)
         hy = Y(fixed) if axis == 'x' else Y(a if hinge == 'start' else b)
-        # In Blender Z-up, rot_delta = angle * inward * sign_dir around +Z.
-        # Converting Blender rotation around +Z to Three.js rotation around +Y preserves sign!
-        # Let's compute exact open yaw angle in radians relative to closed state.
-        # Closed direction vector in Blender:
         if axis == 'x':
             dir_closed = (1 if hinge == 'start' else -1, 0)
             norm = (0, 1)
         else:
             dir_closed = (0, -1 if hinge == 'start' else 1)
             norm = (1, 0)
-        # Positive CCW angle from dir_closed to norm: cross(dir_closed, norm)
         cross_z = dir_closed[0] * norm[1] - dir_closed[1] * norm[0]
-        # Rotation delta in Blender around +Z = cross_z * inward * angle_rad
-        # In Three.js Y-up, +Y is Blender +Z, so rotation.y matches rotation.z!
         sign = 1 if cross_z > 0 else -1
         initial_yaw = sign * inward * math.radians(angle)
         max_open_yaw = sign * inward * math.radians(82)
 
-        # Match movable parts belonging to this door leaf (leaf, rose, lever, knob, keyhole)
         prefix = name + ' / '
         movable = [
             oname for oname in door_obj_names
@@ -158,6 +258,7 @@ def main():
                 part in oname for part in ('/ leaf', '/ rose', '/ lever', '/ knob', '/ keyhole')
             )
         ]
+        movable_names.update(movable)
         width_m = abs(b - a) * (SX if axis == 'x' else SY)
         doors_meta.append({
             'name': name,
@@ -171,7 +272,6 @@ def main():
             'parts': movable,
         })
 
-    # Room bounds in Three.js Y-up (converted from exact calibrated pixel rects)
     def room_box(px1, py1, px2, py2, h):
         x1, x2 = sorted([X(px1), X(px2)])
         z1, z2 = sorted([-Y(py1), -Y(py2)])
@@ -203,8 +303,8 @@ def main():
             'bedroom2': {'label': 'Bedroom 2', 'box': room_box(206, 143, 341, 282, 2.95), 'spawn': b2t(X(240), Y(252), 1.55), 'look': b2t(X(300), Y(100), 1.35)},
             'bedroom3': {'label': 'Bedroom 3', 'box': room_box(206, 351, 340, 475, 2.95), 'spawn': b2t(X(235), Y(385), 1.55), 'look': b2t(X(315), Y(475), 1.35)},
             'master': {'label': 'Master Bedroom', 'box': room_box(348, 96, 490, 282, 2.95), 'spawn': b2t(X(462), Y(310), 1.55), 'look': b2t(X(402), Y(100), 1.35)},
-            'bath2': {'label': 'Bath 2', 'box': room_box(347, 351, 415, 475, 2.55), 'spawn': b2t(X(374), Y(368), 1.52), 'look': b2t(X(390), Y(455), 1.15)},
-            'master_bath': {'label': 'Master Bath', 'box': room_box(421, 351, 490, 475, 2.55), 'spawn': b2t(X(448), Y(368), 1.52), 'look': b2t(X(464), Y(455), 1.15)},
+            'bath2': {'label': 'Bath 2', 'box': room_box(347, 351, 415, 475, 2.55), 'spawn': b2t(X(366), Y(368), 1.52), 'look': b2t(X(390), Y(455), 1.15)},
+            'master_bath': {'label': 'Master Bath', 'box': room_box(421, 351, 490, 475, 2.55), 'spawn': b2t(X(441), Y(368), 1.52), 'look': b2t(X(464), Y(455), 1.15)},
         },
         'doors': doors_meta,
         'colliders': colliders,
@@ -214,7 +314,10 @@ def main():
     meta_path.write_text(json.dumps(metadata, indent=2), encoding='utf-8')
     print(f'META_WRITTEN {meta_path} doors={len(doors_meta)} colliders={len(colliders)}', flush=True)
 
-    # Select all mesh objects outside skip_cols and export GLB
+    # Fix procedural material base colors, generate missing UVs, and batch static meshes
+    flatten_procedural_materials()
+    merged = merge_static_meshes(scene, skip_cols, movable_names)
+
     bpy.ops.object.select_all(action='DESELECT')
     exported = 0
     for col in scene.collection.children:
@@ -238,7 +341,8 @@ def main():
         export_normals=True,
     )
     size_mb = glb_path.stat().st_size / (1024 * 1024)
-    print(f'GLB_EXPORTED {glb_path} meshes={exported} size_mb={size_mb:.2f}', flush=True)
+    print(f'GLB_EXPORTED {glb_path} meshes={exported} merged={merged} size_mb={size_mb:.2f}', flush=True)
+
 
 if __name__ == '__main__':
     main()

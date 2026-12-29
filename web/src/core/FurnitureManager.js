@@ -3,17 +3,31 @@ import { FURNITURE_CATALOG } from '../config/furnitureCatalog.js';
 
 const STORAGE_KEY = 'lakefront_d2_furniture_v1';
 
+function disposeObject3D(obj) {
+  obj.traverse((child) => {
+    if (child.isMesh) {
+      child.geometry?.dispose();
+      if (Array.isArray(child.material)) {
+        child.material.forEach((m) => m.dispose());
+      } else {
+        child.material?.dispose();
+      }
+    }
+  });
+}
+
 export class FurnitureManager {
-  constructor(scene, floorMeshes, floorTopY = 0.035) {
+  constructor(scene, floorMeshes, floorTopY = 0.035, materialManager = null) {
     this.scene = scene;
     this.floorMeshes = floorMeshes;
     this.floorTopY = floorTopY;
+    this.materialManager = materialManager;
 
     this.group = new THREE.Group();
     this.group.name = 'PlacedFurniture';
     scene.add(this.group);
 
-    this.items = []; // { id, catalogId, mesh, rot }
+    this.items = []; // { id, catalogId, name, mesh, rot }
     this.selected = null;
     this.placingCatalogId = null;
     this.ghost = null;
@@ -29,6 +43,7 @@ export class FurnitureManager {
     this.placingCatalogId = catalogId;
     if (this.ghost) {
       this.scene.remove(this.ghost);
+      disposeObject3D(this.ghost);
       this.ghost = null;
     }
     if (!catalogId) return;
@@ -39,12 +54,11 @@ export class FurnitureManager {
       if (o.isMesh) {
         o.castShadow = false;
         o.receiveShadow = false;
-        o.material = o.material.clone();
         o.material.transparent = true;
         o.material.opacity = 0.48;
       }
     });
-    g.position.set(2.4, this.floorTopY, -5.0);
+    g.visible = false;
     this.ghost = g;
     this.scene.add(g);
   }
@@ -60,9 +74,11 @@ export class FurnitureManager {
     }
   }
 
-  placeItem(catalogId, x, z, rotY = 0) {
+  placeItem(catalogId, x, z, rotY = 0, { select = true, persist = true } = {}) {
     const spec = FURNITURE_CATALOG.find((c) => c.id === catalogId);
     if (!spec) return null;
+    if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(rotY)) return null;
+
     const mesh = spec.build();
     mesh.position.set(x, this.floorTopY, z);
     mesh.rotation.y = rotY;
@@ -71,12 +87,18 @@ export class FurnitureManager {
     mesh.traverse((o) => {
       if (o.isMesh) o.userData.furnitureId = id;
     });
+    this.materialManager?.registerDynamicObject(mesh);
     this.group.add(mesh);
-    const rec = { id, catalogId, mesh, rot: rotY };
+
+    const rec = { id, catalogId, name: spec.name, mesh, rot: rotY };
     this.items.push(rec);
-    this.select(rec);
-    this.saveLocal();
-    this.onChange?.();
+    if (select) {
+      this.select(rec);
+    }
+    if (persist) {
+      this.saveLocal();
+      this.onChange?.();
+    }
     return rec;
   }
 
@@ -91,6 +113,10 @@ export class FurnitureManager {
       return null;
     }
     const meshes = this.items.map((i) => i.mesh);
+    if (!meshes.length) {
+      this.select(null);
+      return null;
+    }
     const hits = raycaster.intersectObjects(meshes, true);
     if (hits.length > 0) {
       const fid = hits[0].object.userData.furnitureId;
@@ -125,31 +151,30 @@ export class FurnitureManager {
     this.saveLocal();
   }
 
-  nudgeSelected(dx, dz) {
-    if (!this.selected) return;
-    this.selected.mesh.position.x += dx;
-    this.selected.mesh.position.z += dz;
-    this.selectionHelper.setFromObject(this.selected.mesh);
-    this.saveLocal();
-  }
-
   deleteSelected() {
     if (!this.selected) return;
-    this.group.remove(this.selected.mesh);
-    this.items = this.items.filter((i) => i.id !== this.selected.id);
+    const victim = this.selected;
+    this.materialManager?.unregisterDynamicObject(victim.mesh);
+    this.group.remove(victim.mesh);
+    disposeObject3D(victim.mesh);
+    this.items = this.items.filter((i) => i.id !== victim.id);
     this.select(null);
     this.saveLocal();
-    this.onChange?.();
   }
 
-  clearAll() {
+  clearAll({ persist = true } = {}) {
     for (const item of this.items) {
+      this.materialManager?.unregisterDynamicObject(item.mesh);
       this.group.remove(item.mesh);
+      disposeObject3D(item.mesh);
     }
     this.items = [];
-    this.select(null);
-    this.saveLocal();
-    this.onChange?.();
+    this.selected = null;
+    this.selectionHelper.visible = false;
+    if (persist) {
+      this.saveLocal();
+      this.onChange?.();
+    }
   }
 
   serialize() {
@@ -162,12 +187,18 @@ export class FurnitureManager {
   }
 
   loadData(arr) {
-    this.clearAll();
-    if (!Array.isArray(arr)) return;
-    for (const entry of arr) {
-      this.placeItem(entry.catalogId, entry.x, entry.z, entry.rot || 0);
+    this.clearAll({ persist: false });
+    if (Array.isArray(arr)) {
+      for (const entry of arr) {
+        if (!entry || typeof entry !== 'object') continue;
+        this.placeItem(entry.catalogId, Number(entry.x), Number(entry.z), Number(entry.rot) || 0, {
+          select: false,
+          persist: false,
+        });
+      }
     }
-    this.select(null);
+    this.saveLocal();
+    this.onChange?.();
   }
 
   saveLocal() {
@@ -184,7 +215,7 @@ export class FurnitureManager {
       if (!raw) return;
       this.loadData(JSON.parse(raw));
     } catch {
-      /* ignore */
+      /* ignore corrupted storage */
     }
   }
 }

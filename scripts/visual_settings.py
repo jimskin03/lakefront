@@ -1,18 +1,11 @@
 """Repeatable presentation refinements, also applied by build_home.py."""
-import bpy, math
+import bpy, math, sys
 from pathlib import Path
 from mathutils import Vector
 
-# 1:1 gridline calibration constants (must match build_home.py)
-GRID_W, GRID_D = 9.0, 10.778
-TICK_X1, TICK_X2 = 46.5, 493.5
-TICK_Y1, TICK_Y2 = 91.0, 626.0
-SX = GRID_W / (TICK_X2 - TICK_X1)
-SY = GRID_D / (TICK_Y2 - TICK_Y1)
-ORIGIN_PX, ORIGIN_PY = 42.0, 631.0
-
-def X(px): return (px - ORIGIN_PX) * SX
-def Y(py): return (ORIGIN_PY - py) * SY
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from calibration import TICK_X1, TICK_X2, TICK_Y1, TICK_Y2, X, Y
 
 def apply():
     full = bpy.data.scenes['01 - Full apartment']

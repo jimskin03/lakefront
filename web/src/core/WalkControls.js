@@ -1,6 +1,20 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
+function pointInPolygon2D(x, z, poly) {
+  if (!poly || poly.length < 3) return true;
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0];
+    const zi = poly[i][1];
+    const xj = poly[j][0];
+    const zj = poly[j][1];
+    const intersect = zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
 export class WalkControls {
   constructor(camera, domElement, metadata) {
     this.camera = camera;
@@ -17,7 +31,9 @@ export class WalkControls {
     this.lastMouse = { x: 0, y: 0 };
     this.dragDist = 0;
     this.enabled = true;
+    this._forwardVec = new THREE.Vector3();
 
+    this.outline = metadata.outline_2d || [];
     this.colliders = (metadata.colliders || []).map((c) => ({
       minX: c.min[0],
       maxX: c.max[0],
@@ -40,6 +56,7 @@ export class WalkControls {
   _bindEvents() {
     window.addEventListener('keydown', this._onKeyDown);
     window.addEventListener('keyup', this._onKeyUp);
+    window.addEventListener('blur', this._onBlur);
     this.dom.addEventListener('pointerdown', this._onPointerDown);
     window.addEventListener('pointermove', this._onPointerMove);
     window.addEventListener('pointerup', this._onPointerUp);
@@ -54,6 +71,11 @@ export class WalkControls {
     this.keys.delete(e.code);
   };
 
+  _onBlur = () => {
+    this.keys.clear();
+    this.dragging = false;
+  };
+
   _onPointerDown = (e) => {
     if (e.button !== 0) return;
     this.dragging = true;
@@ -62,21 +84,27 @@ export class WalkControls {
   };
 
   _onPointerMove = (e) => {
-    if (this.mode !== 'walk' || !this.enabled) return;
-    if (document.pointerLockElement === this.dom) {
+    if (!this.enabled) return;
+
+    if (this.dragging) {
+      const dx = e.clientX - this.lastMouse.x;
+      const dy = e.clientY - this.lastMouse.y;
+      this.lastMouse = { x: e.clientX, y: e.clientY };
+      this.dragDist += Math.hypot(dx, dy);
+
+      if (this.mode === 'walk') {
+        this.yaw -= dx * 0.0038;
+        this.pitch = THREE.MathUtils.clamp(this.pitch - dy * 0.0038, -1.35, 1.35);
+        this._applyWalkRotation();
+      }
+      return;
+    }
+
+    if (this.mode === 'walk' && document.pointerLockElement === this.dom) {
       this.yaw -= e.movementX * 0.0022;
       this.pitch = THREE.MathUtils.clamp(this.pitch - e.movementY * 0.0022, -1.35, 1.35);
       this._applyWalkRotation();
-      return;
     }
-    if (!this.dragging) return;
-    const dx = e.clientX - this.lastMouse.x;
-    const dy = e.clientY - this.lastMouse.y;
-    this.lastMouse = { x: e.clientX, y: e.clientY };
-    this.dragDist += Math.hypot(dx, dy);
-    this.yaw -= dx * 0.0038;
-    this.pitch = THREE.MathUtils.clamp(this.pitch - dy * 0.0038, -1.35, 1.35);
-    this._applyWalkRotation();
   };
 
   _onPointerUp = () => {
@@ -128,11 +156,12 @@ export class WalkControls {
     if (this.mode !== 'walk') {
       this.setMode('walk');
     }
-    this.camera.position.set(posArr[0], this.eyeHeight, posArr[2]);
+    const [rx, rz] = this._resolveCollisions(posArr[0], posArr[2]);
+    this.camera.position.set(rx, this.eyeHeight, rz);
     if (lookArr) {
-      const dx = lookArr[0] - posArr[0];
+      const dx = lookArr[0] - rx;
       const dy = lookArr[1] - this.eyeHeight;
-      const dz = lookArr[2] - posArr[2];
+      const dz = lookArr[2] - rz;
       const flat = Math.hypot(dx, dz) || 1;
       this.yaw = Math.atan2(-dx, -dz);
       this.pitch = THREE.MathUtils.clamp(Math.atan2(dy, flat), -1.2, 1.2);
@@ -141,18 +170,22 @@ export class WalkControls {
   }
 
   teleport2D(x, z) {
+    if (!pointInPolygon2D(x, z, this.outline)) {
+      return false;
+    }
     if (this.mode !== 'walk') {
       this.setMode('walk');
     }
-    this.camera.position.set(x, this.eyeHeight, z);
+    const [rx, rz] = this._resolveCollisions(x, z);
+    this.camera.position.set(rx, this.eyeHeight, rz);
     this._applyWalkRotation();
+    return true;
   }
 
   _resolveCollisions(x, z) {
     let rx = x;
     let rz = z;
     const r = this.radius;
-    // Clamp roughly inside outer apartment slab bounds
     rx = THREE.MathUtils.clamp(rx, -0.5, 9.6);
     rz = THREE.MathUtils.clamp(rz, -11.4, 0.5);
 
@@ -170,7 +203,6 @@ export class WalkControls {
             rx += (dx / dist) * push;
             rz += (dz / dist) * push;
           } else {
-            // Inside box center fallback: push out along nearest edge
             const left = Math.abs(rx - b.minX);
             const right = Math.abs(b.maxX - rx);
             const back = Math.abs(rz - b.minZ);
@@ -220,14 +252,14 @@ export class WalkControls {
   }
 
   getForward2D() {
-    const dir = new THREE.Vector3();
-    this.camera.getWorldDirection(dir);
-    return { x: dir.x, z: dir.z };
+    this.camera.getWorldDirection(this._forwardVec);
+    return { x: this._forwardVec.x, z: this._forwardVec.z };
   }
 
   dispose() {
     window.removeEventListener('keydown', this._onKeyDown);
     window.removeEventListener('keyup', this._onKeyUp);
+    window.removeEventListener('blur', this._onBlur);
     this.dom.removeEventListener('pointerdown', this._onPointerDown);
     window.removeEventListener('pointermove', this._onPointerMove);
     window.removeEventListener('pointerup', this._onPointerUp);

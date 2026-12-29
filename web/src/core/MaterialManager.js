@@ -16,7 +16,7 @@ function makeCanvasTexture(width, height, drawFn, repeatX = 1, repeatY = 1) {
   return tex;
 }
 
-function makeWoodTexture(baseHex, grainHex, vertical = false) {
+function makeWoodTexture(baseHex, grainHex, vertical = false, repeatX = 1, repeatY = 1) {
   return makeCanvasTexture(
     512,
     512,
@@ -25,7 +25,6 @@ function makeWoodTexture(baseHex, grainHex, vertical = false) {
       ctx.fillRect(0, 0, w, h);
       const base = new THREE.Color(baseHex);
       const grain = new THREE.Color(grainHex);
-      // Plank or veneer subtle variation
       const stripes = vertical ? 48 : 80;
       for (let i = 0; i < stripes; i++) {
         const t = (Math.sin(i * 1.7) * 0.5 + 0.5) * 0.45;
@@ -37,7 +36,6 @@ function makeWoodTexture(baseHex, grainHex, vertical = false) {
           ctx.fillRect(0, (i / stripes) * h, w, h / stripes + 1);
         }
       }
-      // Fine grain lines
       ctx.strokeStyle = grainHex;
       ctx.globalAlpha = 0.28;
       for (let i = 0; i < 160; i++) {
@@ -70,12 +68,12 @@ function makeWoodTexture(baseHex, grainHex, vertical = false) {
       }
       ctx.globalAlpha = 1;
     },
-    1,
-    1
+    repeatX,
+    repeatY
   );
 }
 
-function makeStoneTexture(baseHex, accentHex, subtle = false) {
+function makeStoneTexture(baseHex, accentHex, subtle = false, repeatX = 1, repeatY = 1) {
   return makeCanvasTexture(
     512,
     512,
@@ -90,14 +88,17 @@ function makeStoneTexture(baseHex, accentHex, subtle = false) {
         const r = 18 + Math.random() * 75;
         const g = ctx.createRadialGradient(rx, ry, 2, rx, ry, r);
         const col = base.clone().lerp(acc, Math.random() * (subtle ? 0.32 : 0.55));
-        g.addColorStop(0, `rgba(${Math.round(col.r * 255)},${Math.round(col.g * 255)},${Math.round(col.b * 255)},${subtle ? 0.16 : 0.22})`);
+        g.addColorStop(
+          0,
+          `rgba(${Math.round(col.r * 255)},${Math.round(col.g * 255)},${Math.round(col.b * 255)},${subtle ? 0.16 : 0.22})`
+        );
         g.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = g;
         ctx.fillRect(rx - r, ry - r, r * 2, r * 2);
       }
     },
-    1,
-    1
+    repeatX,
+    repeatY
   );
 }
 
@@ -115,8 +116,11 @@ export class MaterialManager {
       doorFrames: new Set(),
       bathDark: new Set(),
       bathLight: new Set(),
+      kitchenTile: new Set(),
+      porcelainFloor: new Set(),
     };
     this.cuttableMaterials = new Set();
+    this.categoryTextures = new Map();
     this.activeFinishes = {};
     for (const cat of FINISH_CATEGORIES) {
       this.activeFinishes[cat.key] = cat.defaultId;
@@ -124,42 +128,42 @@ export class MaterialManager {
   }
 
   registerModel(root) {
-    // Clone materials per role where needed so customizations stay crisp and isolated
-    const seen = new Set();
+    const glassCache = new Map();
     root.traverse((obj) => {
       if (!obj.isMesh) return;
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       const col = obj.userData.resolvedCollection || '';
       const nextMats = mats.map((m) => {
         if (!m) return m;
-        // Clone floor/cabinet/wall materials once by name if shared
-        if (!seen.has(m)) {
-          seen.add(m);
-        }
         const nm = (m.name || '').toLowerCase();
-        // Make glass physically crisp and transparent in WebGL
+
         if (nm.includes('glass')) {
           const isFrost = nm.includes('frost');
-          const gm = new THREE.MeshPhysicalMaterial({
-            color: isFrost ? 0xe6eff2 : 0xdcebf2,
-            roughness: isFrost ? 0.32 : 0.06,
-            metalness: 0.0,
-            transparent: true,
-            opacity: isFrost ? 0.72 : 0.22,
-            reflectivity: 0.9,
-            depthWrite: false,
-          });
-          gm.name = m.name;
+          const key = isFrost ? 'frost' : 'clear';
+          let gm = glassCache.get(key);
+          if (!gm) {
+            gm = new THREE.MeshPhysicalMaterial({
+              color: isFrost ? 0xe6eff2 : 0xdcebf2,
+              roughness: isFrost ? 0.32 : 0.06,
+              metalness: 0.0,
+              transparent: true,
+              opacity: isFrost ? 0.72 : 0.22,
+              reflectivity: 0.9,
+              depthWrite: false,
+            });
+            gm.name = m.name;
+            glassCache.set(key, gm);
+          }
           if (col !== 'Floors') this.cuttableMaterials.add(gm);
           return gm;
         }
 
-        // Convert/keep MeshStandardMaterial with proper side & cutaway eligibility
         const mat = m;
         if (col !== 'Floors' && col !== 'Ceilings') {
           mat.clipShadows = true;
           this.cuttableMaterials.add(mat);
         }
+
         if (nm.includes('wall')) {
           this.groups.walls.add(mat);
         } else if (nm.includes('oak plank') || nm.includes('oak_plank')) {
@@ -176,8 +180,12 @@ export class MaterialManager {
           this.groups.bathDark.add(mat);
         } else if (nm.includes('bathroom warm') || nm.includes('bath light')) {
           this.groups.bathLight.add(mat);
+        } else if (nm.includes('kitchen beige') || nm.includes('backsplash')) {
+          this.groups.kitchenTile.add(mat);
+        } else if (nm.includes('warm limestone') || nm.includes('limestone porcelain')) {
+          this.groups.porcelainFloor.add(mat);
         }
-        // Subtle roughness tweak for chrome so reflections pop
+
         if (nm.includes('chrome')) {
           mat.metalness = 0.95;
           mat.roughness = 0.16;
@@ -187,20 +195,60 @@ export class MaterialManager {
       obj.material = Array.isArray(obj.material) ? nextMats : nextMats[0];
     });
 
-    // Apply default procedural textures so materials look rich immediately
+    // Apply procedural stone textures to static porcelain & kitchen backsplash materials
+    this._setCategoryTextures('kitchenTile', [makeStoneTexture('#b5a99a', '#9c8f7f', true, 1, 1)], (texs) => {
+      for (const m of this.groups.kitchenTile) {
+        m.map = texs[0];
+        m.color.set('#ffffff');
+        m.roughness = 0.38;
+        m.needsUpdate = true;
+      }
+    });
+    this._setCategoryTextures('porcelainFloor', [makeStoneTexture('#bdb5a7', '#9f9687', true, 1.4, 1.4)], (texs) => {
+      for (const m of this.groups.porcelainFloor) {
+        m.map = texs[0];
+        m.color.set('#ffffff');
+        m.roughness = 0.50;
+        m.needsUpdate = true;
+      }
+    });
+
     for (const cat of FINISH_CATEGORIES) {
       this.applyFinish(cat.key, cat.defaultId);
     }
   }
 
-  _swapTexture(mat, tex) {
-    if (mat.map && mat.map.userData?.procedural) {
-      // keep disposal simple when textures change infrequently
+  registerDynamicObject(obj) {
+    const planes = this.cutEnabled ? [this.cutPlane] : [];
+    obj.traverse((child) => {
+      if (!child.isMesh || !child.material) return;
+      const mats = Array.isArray(child.material) ? child.material : [child.material];
+      for (const mat of mats) {
+        mat.clipShadows = true;
+        mat.clippingPlanes = planes;
+        mat.needsUpdate = true;
+        this.cuttableMaterials.add(mat);
+      }
+    });
+  }
+
+  unregisterDynamicObject(obj) {
+    obj.traverse((child) => {
+      if (!child.isMesh || !child.material) return;
+      const mats = Array.isArray(child.material) ? child.material : [child.material];
+      for (const mat of mats) {
+        this.cuttableMaterials.delete(mat);
+      }
+    });
+  }
+
+  _setCategoryTextures(categoryKey, textures, applyFn) {
+    const prev = this.categoryTextures.get(categoryKey) || [];
+    this.categoryTextures.set(categoryKey, textures);
+    applyFn(textures);
+    for (const oldTex of prev) {
+      oldTex.dispose();
     }
-    tex.userData = { procedural: true };
-    mat.map = tex;
-    mat.color.set('#ffffff');
-    mat.needsUpdate = true;
   }
 
   applyFinish(categoryKey, presetId) {
@@ -218,29 +266,39 @@ export class MaterialManager {
     } else if (categoryKey === 'floor') {
       const baseCol = new THREE.Color(preset.hex);
       const grainCol = new THREE.Color(preset.grain);
-      const tex = makeWoodTexture(`#${baseCol.getHexString()}`, `#${grainCol.getHexString()}`, false);
-      let idx = 0;
-      for (const m of this.groups.floor) {
-        // Preserve subtle plank-to-plank tonal variation matching Blender's 7 oak materials
-        const shade = 0.88 + ((idx * 37) % 7) * 0.04;
-        m.map = tex;
-        m.color.setRGB(Math.min(1, shade), Math.min(1, shade), Math.min(1, shade));
-        m.roughness = preset.roughness;
-        m.needsUpdate = true;
-        idx++;
-      }
+      // Oak planks run north-south (along UV V in world-space metre UVs), so vertical=true aligns grain lengthwise
+      const tex = makeWoodTexture(`#${baseCol.getHexString()}`, `#${grainCol.getHexString()}`, true, 1.35, 0.85);
+      this._setCategoryTextures('floor', [tex], ([woodTex]) => {
+        for (const m of this.groups.floor) {
+          const match = (m.name || '').match(/(\d+)/);
+          const toneIdx = match ? parseInt(match[1], 10) % 7 : 3;
+          const shade = 0.84 + toneIdx * 0.025;
+          m.map = woodTex;
+          m.color.setRGB(shade, shade, shade);
+          m.roughness = preset.roughness;
+          m.needsUpdate = true;
+        }
+      });
     } else if (categoryKey === 'cabinets') {
-      const tex = makeWoodTexture(preset.hex, preset.grain, true);
-      for (const m of this.groups.cabinets) {
-        this._swapTexture(m, tex);
-        m.roughness = preset.roughness;
-      }
+      const tex = makeWoodTexture(preset.hex, preset.grain, true, 1, 1);
+      this._setCategoryTextures('cabinets', [tex], ([cabTex]) => {
+        for (const m of this.groups.cabinets) {
+          m.map = cabTex;
+          m.color.set('#ffffff');
+          m.roughness = preset.roughness;
+          m.needsUpdate = true;
+        }
+      });
     } else if (categoryKey === 'countertop') {
-      const tex = makeStoneTexture(preset.hex, preset.vein, true);
-      for (const m of this.groups.countertop) {
-        this._swapTexture(m, tex);
-        m.roughness = preset.roughness;
-      }
+      const tex = makeStoneTexture(preset.hex, preset.vein, true, 1, 1);
+      this._setCategoryTextures('countertop', [tex], ([stoneTex]) => {
+        for (const m of this.groups.countertop) {
+          m.map = stoneTex;
+          m.color.set('#ffffff');
+          m.roughness = preset.roughness;
+          m.needsUpdate = true;
+        }
+      });
     } else if (categoryKey === 'doors') {
       for (const m of this.groups.doors) {
         m.color.set(preset.hex);
@@ -253,16 +311,22 @@ export class MaterialManager {
         m.needsUpdate = true;
       }
     } else if (categoryKey === 'bath_tiles') {
-      const darkTex = makeStoneTexture(preset.hex, '#595956', false);
-      const lightTex = makeStoneTexture(preset.lightHex, preset.hex, true);
-      for (const m of this.groups.bathDark) {
-        this._swapTexture(m, darkTex);
-        m.roughness = preset.roughness;
-      }
-      for (const m of this.groups.bathLight) {
-        this._swapTexture(m, lightTex);
-        m.roughness = Math.max(0.18, preset.roughness - 0.04);
-      }
+      const darkTex = makeStoneTexture(preset.hex, '#595956', false, 1.2, 1.2);
+      const lightTex = makeStoneTexture(preset.lightHex, preset.hex, true, 1.2, 1.2);
+      this._setCategoryTextures('bath_tiles', [darkTex, lightTex], ([dTex, lTex]) => {
+        for (const m of this.groups.bathDark) {
+          m.map = dTex;
+          m.color.set('#ffffff');
+          m.roughness = preset.roughness;
+          m.needsUpdate = true;
+        }
+        for (const m of this.groups.bathLight) {
+          m.map = lTex;
+          m.color.set('#ffffff');
+          m.roughness = Math.max(0.18, preset.roughness - 0.04);
+          m.needsUpdate = true;
+        }
+      });
     }
   }
 
@@ -284,5 +348,12 @@ export class MaterialManager {
 
   getActiveFinishes() {
     return { ...this.activeFinishes };
+  }
+
+  dispose() {
+    for (const texs of this.categoryTextures.values()) {
+      for (const tex of texs) tex.dispose();
+    }
+    this.categoryTextures.clear();
   }
 }

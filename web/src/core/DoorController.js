@@ -10,7 +10,6 @@ export class DoorController {
     this.doors = [];
     this.doorMeshToRecord = new Map();
 
-    // Index all meshes by normalized name for resilient matching across glTF sanitization
     const meshMap = new Map();
     root.traverse((obj) => {
       if (obj.isMesh) {
@@ -26,18 +25,16 @@ export class DoorController {
 
       const attached = [];
       for (const pname of dm.parts) {
-        const key = norm(pname);
-        const found = meshMap.get(key);
+        const found = meshMap.get(norm(pname));
         if (found) {
           pivot.attach(found);
           attached.push(found);
         }
       }
 
-      // Compute closed vs open deltas relative to initial exported pose
       const closedOffset = dm.closed_yaw_rad - dm.initial_yaw_rad;
       const openOffset = dm.open_yaw_rad - dm.initial_yaw_rad;
-      const isOpen = Math.abs(dm.initial_open_deg) > 10;
+      const initialOpen = Math.abs(dm.initial_open_deg) > 10;
 
       const rec = {
         name: dm.name,
@@ -45,7 +42,8 @@ export class DoorController {
         hingePos: new THREE.Vector3(dm.hinge[0], dm.hinge[1], dm.hinge[2]),
         closedOffset,
         openOffset,
-        isOpen,
+        initialOpen,
+        isOpen: initialOpen,
         currentOffset: 0,
         targetOffset: 0,
         meshes: attached,
@@ -70,11 +68,21 @@ export class DoorController {
     }
   }
 
+  resetDoors() {
+    for (const rec of this.doors) {
+      rec.isOpen = rec.initialOpen;
+      rec.targetOffset = 0;
+    }
+  }
+
   handleClick(raycaster) {
     const meshes = [];
     for (const d of this.doors) {
-      meshes.push(...d.meshes);
+      for (const m of d.meshes) {
+        if (m.visible) meshes.push(m);
+      }
     }
+    if (!meshes.length) return null;
     const hits = raycaster.intersectObjects(meshes, false);
     if (hits.length > 0 && hits[0].distance < 8) {
       const rec = this.doorMeshToRecord.get(hits[0].object.uuid);
@@ -90,7 +98,9 @@ export class DoorController {
     let best = null;
     let bestDist = maxDist;
     for (const d of this.doors) {
-      const dist = playerPos.distanceTo(d.hingePos);
+      if (!d.meshes.some((m) => m.visible)) continue;
+      // Use horizontal XZ distance so floor-level hinge Y doesn't penalize standing eye height
+      const dist = Math.hypot(playerPos.x - d.hingePos.x, playerPos.z - d.hingePos.z);
       if (dist < bestDist) {
         bestDist = dist;
         best = d;

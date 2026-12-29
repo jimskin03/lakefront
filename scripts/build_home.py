@@ -9,26 +9,18 @@ from pathlib import Path
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from calibration import (
+    GRID_W, GRID_D, HEIGHT, BATH_HEIGHT,
+    TICK_X1, TICK_X2, TICK_Y1, TICK_Y2,
+    SX, SY, ORIGIN_PX, ORIGIN_PY, FLOOR_TOP,
+    X, Y, P, DOOR_SPECS,
+)
+
 RENDERS = ROOT / 'renders'
 RENDERS.mkdir(exist_ok=True)
 random.seed(19)
-
-# 1:1 Calibration against floor plan.png dimension ticks:
-#   Top 9000 mm ticks:   x = 46.5 .. 493.5  (447.0 px)
-#   Right 10778 mm ticks: y = 91.0 .. 626.0 (535.0 px)
-# Both axes agree to 0.06% (~20.14 mm/px).
-GRID_W, GRID_D = 9.0, 10.778
-HEIGHT, BATH_HEIGHT = 2.95, 2.55
-TICK_X1, TICK_X2 = 46.5, 493.5
-TICK_Y1, TICK_Y2 = 91.0, 626.0
-SX = GRID_W / (TICK_X2 - TICK_X1)
-SY = GRID_D / (TICK_Y2 - TICK_Y1)
-ORIGIN_PX, ORIGIN_PY = 42.0, 631.0
-FLOOR_TOP = 0.035
-
-def X(px): return (px - ORIGIN_PX) * SX
-def Y(py): return (ORIGIN_PY - py) * SY
-def P(px, py, z=0): return (X(px), Y(py), z)
 
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
@@ -521,14 +513,8 @@ cyl('A-C inspection cap', P(194, 106, HEIGHT - 0.37), 0.062, 0.04, M['PVC'], 'Se
 cyl('A-C pipe tee collar', P(234, 106, HEIGHT - 0.26), 0.082, 0.16, M['PVC'], 'Services')
 
 # Doors (8 total, 5 mm undercut from FLOOR_TOP — zero light leak!)
-door('Entrance', 'x', 55, 111, 553.5, 'start', 0, 1, 2.20, entrance=True)
-door('Bedroom 2', 'x', 294, 334, 285.5, 'end', 76, 1)
-door('Bedroom 3', 'x', 294, 334, 347.5, 'end', 76, -1)
-door('Master bedroom', 'y', 294, 339, 402.0, 'end', 77, 1)
-door('Bath 2', 'x', 353, 389, 347.5, 'start', 72, -1)
-door('Master bath', 'x', 426, 464, 347.5, 'start', 72, -1)
-door('Yard', 'y', 533, 574, 277.0, 'end', 75, 1)
-door('A-C compartment', 'y', 99, 134, 177.5, 'start', 0, -1)
+for _spec in DOOR_SPECS:
+    door(**_spec)
 
 # Entrance door closer, threshold, floor door-stopper, distribution board & fire extinguisher (00:50, 02:54)
 boxpx('Entrance threshold', 55, 550.5, 111, 557.5, 0.0, FLOOR_TOP + 0.005, M['Slab'], 'Doors', 0.002)

@@ -25,9 +25,9 @@ export class SceneManager {
     pmrem.dispose();
 
     this.camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.05, 160);
-    this.camera.position.set(2.4, 1.55, -1.1);
+    this.camera.position.set(1.57, 1.55, -2.94);
 
-    // Subtle presentation ground far below apartment slab
+    // Subtle presentation ground below apartment slab
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(140, 140),
       new THREE.MeshStandardMaterial({ color: 0xd9dde2, roughness: 0.92, metalness: 0 })
@@ -58,21 +58,23 @@ export class SceneManager {
     this.scene.add(this.sun);
     this.scene.add(this.sun.target);
 
-    // Soft interior bounce fill lights (Three.js Y-up coords inside rooms)
+    // Soft interior bounce fill lights centered cleanly inside each room (Three.js Y-up coords)
     this.roomLights = [];
     const fills = [
-      [2.4, 2.55, -8.0, 2.2, 8.5], // Living north
-      [2.4, 2.55, -3.5, 2.0, 7.5], // Dining south
-      [4.2, 2.55, -1.6, 2.2, 6.0], // Kitchen
-      [5.5, 2.55, -8.4, 1.4, 5.5], // Bed 2
-      [5.5, 2.55, -4.4, 1.4, 5.5], // Bed 3
-      [8.4, 2.55, -8.2, 1.8, 6.5], // Master
-      [7.5, 2.25, -4.2, 1.8, 4.5], // Bath 2
-      [9.0 - 0.6, 2.25, -4.2, 1.8, 4.5], // Master Bath (x clamped inside)
+      [1.66, 2.60, -8.30, 2.0, 8.5], // Living north
+      [1.66, 2.60, -3.60, 1.9, 7.5], // Dining / entrance
+      [3.32, 2.60, -1.60, 2.1, 6.0], // Kitchen
+      [5.40, 2.60, -1.60, 1.4, 5.0], // Yard
+      [5.16, 2.60, -6.34, 1.2, 5.0], // Hallway
+      [4.66, 2.60, -8.43, 1.5, 5.8], // Bedroom 2
+      [4.65, 2.60, -4.39, 1.5, 5.8], // Bedroom 3
+      [7.59, 2.60, -8.90, 1.8, 6.5], // Master Bedroom
+      [6.82, 2.30, -4.39, 1.7, 4.5], // Bath 2
+      [8.32, 2.30, -4.39, 1.7, 4.5], // Master Bath
     ];
     for (const [x, y, z, inten, dist] of fills) {
       const pl = new THREE.PointLight(0xfff4e2, inten, dist, 1.6);
-      pl.position.set(Math.min(x, 8.5), y, z);
+      pl.position.set(x, y, z);
       this.scene.add(pl);
       this.roomLights.push({ light: pl, base: inten });
     }

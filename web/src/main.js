@@ -36,8 +36,12 @@ async function init() {
     const doorController = new DoorController(sceneManager.scene, root, metadata.doors);
     const walkControls = new WalkControls(sceneManager.camera, canvas, metadata);
     const measureTool = new MeasureTool(sceneManager.scene, sceneManager.camera, labelsLayer);
-    const furnitureManager = new FurnitureManager(sceneManager.scene, modelLoader.floorMeshes, metadata.floor_top_y);
-    furnitureManager.loadLocal();
+    const furnitureManager = new FurnitureManager(
+      sceneManager.scene,
+      modelLoader.floorMeshes,
+      metadata.floor_top_y,
+      materialManager
+    );
 
     const rooms = buildRoomList(metadata);
     const living = rooms.find((r) => r.key === 'living') || rooms[0];
@@ -54,6 +58,9 @@ async function init() {
       measureTool,
       furnitureManager,
     });
+
+    // Load saved furniture AFTER HUD binds onChange so the counter initializes accurately
+    furnitureManager.loadLocal();
 
     // Shared raycaster for doors, measure tool, and furniture staging
     const raycaster = new THREE.Raycaster();
@@ -78,7 +85,8 @@ async function init() {
       updateRay(e);
 
       if (measureTool.active) {
-        const res = measureTool.handleClick(raycaster, modelLoader.meshes);
+        const maxY = materialManager.cutEnabled ? materialManager.cutHeight : null;
+        const res = measureTool.handleClick(raycaster, modelLoader.meshes, maxY);
         if (res?.status === 'start') {
           document.getElementById('measure-prompt').textContent = 'Click second surface to finish measurement';
         } else if (res?.status === 'done') {
@@ -92,7 +100,6 @@ async function init() {
         return;
       }
 
-      // Click door leaf to open/close; otherwise check furniture selection
       const doorHit = doorController.handleClick(raycaster);
       if (doorHit) return;
       furnitureManager.handleClick(raycaster);
@@ -112,10 +119,7 @@ async function init() {
           furnitureManager.deleteSelected();
         }
       } else if (e.code === 'Escape') {
-        hud.setMeasureActive(false);
-        furnitureManager.setPlacing(null);
-        hud._refreshFurnishSelection();
-        furnitureManager.select(null);
+        hud.cancelActiveTools();
       }
     });
 

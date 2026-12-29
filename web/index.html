@@ -55,9 +55,9 @@
         </div>
 
         <nav class="mode-tabs" role="tablist" aria-label="View modes">
-          <button class="mode-btn active" data-mode="walk" title="First-person walkthrough">Walk</button>
-          <button class="mode-btn" data-mode="dollhouse" title="3D cutaway orbit view">Dollhouse</button>
-          <button class="mode-btn" data-mode="plan" title="Overhead floor plan view">Plan</button>
+          <button class="mode-btn active" role="tab" aria-selected="true" data-mode="walk" title="First-person walkthrough">Walk</button>
+          <button class="mode-btn" role="tab" aria-selected="false" data-mode="dollhouse" title="3D cutaway orbit view">Dollhouse</button>
+          <button class="mode-btn" role="tab" aria-selected="false" data-mode="plan" title="Overhead floor plan view">Plan</button>
         </nav>
 
         <div class="topbar-right">
@@ -76,14 +76,14 @@
         </div>
       </header>
 
-      <!-- Room Teleport Strip -->
-      <div id="room-bar" class="room-bar glass"></div>
-
-      <!-- Collapsible Cutaway Height Bar (visible in Dollhouse / Plan) -->
-      <div id="cutaway-bar" class="cutaway-bar glass hidden">
-        <label for="cutaway-slider">Cutaway</label>
-        <input id="cutaway-slider" type="range" min="0.4" max="3.05" step="0.05" value="1.15" />
-        <span id="cutaway-val">1.15 m</span>
+      <!-- Top-Left Stack (Room Teleport Strip + Cutaway Slider) -->
+      <div class="top-left-stack">
+        <div id="room-bar" class="room-bar glass"></div>
+        <div id="cutaway-bar" class="cutaway-bar glass hidden">
+          <label for="cutaway-slider">Cutaway</label>
+          <input id="cutaway-slider" type="range" min="0.4" max="3.05" step="0.05" value="1.15" />
+          <span id="cutaway-val">1.15 m</span>
+        </div>
       </div>
 
       <!-- Measure Active Toast -->
@@ -91,6 +91,9 @@
         <span id="measure-prompt">Click two surfaces to measure (M to exit)</span>
         <button id="btn-clear-measures" class="mini-btn">Clear All</button>
       </div>
+
+      <!-- Status Toast -->
+      <div id="status-toast" class="status-toast glass hidden" role="status" aria-live="polite"></div>
 
       <!-- Right Customizer Drawer -->
       <aside id="drawer" class="drawer glass">
@@ -129,7 +132,7 @@
 
       <!-- Bottom Controls Hint Bar -->
       <div id="hint-bar" class="hint-bar glass">
-        <span id="hint-text">WASD / Arrows: Walk · Drag or Click: Look · Shift: Sprint · E: Toggle Door · M: Measure</span>
+        <span id="hint-text">WASD / Arrows: Walk · Drag: Look · Shift: Sprint · E: Toggle Door · M: Measure</span>
       </div>
     </div>
 

@@ -9,6 +9,7 @@ export class MeasureTool {
     this.startPoint = null;
     this.startMarker = null;
     this.entries = [];
+    this._projVec = new THREE.Vector3();
 
     this.group = new THREE.Group();
     this.group.name = 'MeasureTool';
@@ -28,11 +29,17 @@ export class MeasureTool {
     }
   }
 
-  handleClick(raycaster, targetMeshes) {
+  handleClick(raycaster, targetMeshes, maxY = null) {
     if (!this.active) return null;
-    const hits = raycaster.intersectObjects(targetMeshes, false);
-    if (!hits.length) return null;
-    const pt = hits[0].point.clone();
+    const visibleTargets = targetMeshes.filter((m) => m.visible);
+    if (!visibleTargets.length) return null;
+
+    const hits = raycaster.intersectObjects(visibleTargets, false);
+    const hit = maxY === null
+      ? hits[0]
+      : hits.find((h) => h.point.y <= maxY + 0.005);
+    if (!hit) return null;
+    const pt = hit.point.clone();
 
     if (!this.startPoint) {
       this.startPoint = pt;
@@ -89,17 +96,25 @@ export class MeasureTool {
   }
 
   updateLabels() {
+    if (!this.entries.length) return;
     const w = window.innerWidth;
     const h = window.innerHeight;
     for (const e of this.entries) {
-      const p = e.mid.clone().project(this.camera);
-      if (p.z > 1 || p.z < -1) {
+      this._projVec.copy(e.mid).project(this.camera);
+      if (this._projVec.z > 1 || this._projVec.z < -1) {
         e.label.style.display = 'none';
       } else {
         e.label.style.display = 'block';
-        e.label.style.left = `${(p.x * 0.5 + 0.5) * w}px`;
-        e.label.style.top = `${(-p.y * 0.5 + 0.5) * h}px`;
+        e.label.style.left = `${(this._projVec.x * 0.5 + 0.5) * w}px`;
+        e.label.style.top = `${(-this._projVec.y * 0.5 + 0.5) * h}px`;
       }
     }
+  }
+
+  dispose() {
+    this.clear();
+    this.markerGeo.dispose();
+    this.markerMat.dispose();
+    this.lineMat.dispose();
   }
 }
