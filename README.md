@@ -1,46 +1,91 @@
-# Lakefront home replica
+# Lakefront Type D2 — 1:1 Blender Reconstruction & Interactive 3D Walkthrough
 
-An editable Blender reconstruction of the **Type D2, three-bedroom apartment**, based on the dimensioned floor plan and walkthrough supplied in this project's `references` folder.
+An editable 1:1 Blender reconstruction and interactive, walkable Three.js web walkthrough of the **Lakefront Type D2 three-bedroom apartment**, calibrated to the supplied dimensioned floor plan (`9.000 m × 10.778 m` architectural grid) and walkthrough video.
 
-Open **Lakefront_Home.blend** in Blender 5.2 or newer. The file opens on the cutaway overview. Use Blender's scene selector to switch between:
+### 🌐 Live Interactive Walkthrough
+
+**[Launch Lakefront Type D2 on GitHub Pages →](https://jimskin03.github.io/lakefront/)**
+
+[![Lakefront Type D2 Interactive 3D Walkthrough Preview](renders/Walkthrough_Preview.png)](https://jimskin03.github.io/lakefront/)
+
+## Interactive Three.js Features
+
+Built with **Vite** and **Three.js** inside [`web/`](web/), exported directly from `Lakefront_Home.blend` via `scripts/export_glb.py`:
+
+- **3 View Modes:**
+  - **Walk:** First-person navigation at 1.55 m eye height (`WASD` / Arrow keys, `Shift` to sprint, click-and-drag to look, wall & cabinet collision sliding).
+  - **Dollhouse:** Orbit cutaway view with a live cutaway height slider (`0.40 m – 3.05 m`).
+  - **Plan:** Top-down overhead view with floating 1:1 room dimension labels (`m × m`).
+- **Interactive Doors:** Click any of the 8 doors directly in 3D (or press `E` nearby) to animate open/close, plus **Open All / Close All**.
+- **Live Finish Customization:** Swap procedural PBR materials in real time for **Walls & Ceilings**, **Oak Flooring**, **Kitchen Cabinets**, **Countertop**, **Doors & Frames**, and **Bathroom Tiles**.
+- **Modular Layers:** Toggle Ceilings, Kitchen, Bath 2, Master Bath, Doors, Windows, Services, and Skirting.
+- **1:1 Furniture Staging:** Place scaled furniture (`3-Seater Sofa`, `Coffee Table`, `TV Console`, `Dining Set`, `Queen Bed`, `Wardrobe`, `Study Desk`, `Refrigerator`, `Washing Machine`) with ghost preview, Rotate (`R`), Delete, auto-save (`localStorage`), and **Export / Import JSON** for finishes, lighting, and layout.
+- **1:1 Tape Measure:** Press `M` (or click **Measure**) and click any two 3D surfaces for live `m` / `cm` / `ft` readouts.
+- **Lighting & Navigation:** Time-of-day presets (`Daylight`, `Morning`, `Golden Hour`, `Evening Warm`), sun azimuth and exposure sliders, room teleport strip, and clickable 2D minimap with live FOV cone.
+
+## Rendered Blender Views
+
+All 10 views were rendered on **Google Colab (Tesla T4, Blender 5.3.1, Cycles OptiX, 128 samples)**.
+
+| Cutaway Overview | Floor Plan (1:1 Grid) |
+| --- | --- |
+| ![Cutaway Overview](renders/Lakefront_Cutaway.png) | ![Top Plan](renders/Lakefront_Plan.png) |
+
+| Living Room | Living to Entrance |
+| --- | --- |
+| ![Living Room](renders/Living_Room.png) | ![Living to Entrance](renders/Living_to_Entrance.png) |
+
+| Kitchen | Master Bedroom |
+| --- | --- |
+| ![Kitchen](renders/Kitchen.png) | ![Master Bedroom](renders/Master_Bedroom.png) |
+
+| Bedroom 2 | Bedroom 3 |
+| --- | --- |
+| ![Bedroom 2](renders/Bedroom_2.png) | ![Bedroom 3](renders/Bedroom_3.png) |
+
+| Bath 2 | Master Bath |
+| --- | --- |
+| ![Bath 2](renders/Bathroom.png) | ![Master Bath](renders/Master_Bath.png) |
+
+## Blender File & Scenes
+
+Open **[Lakefront_Home.blend](Lakefront_Home.blend)** in Blender 5.2+ (built with **5.3.1**). Use the scene selector to switch between:
 
 | Scene | Purpose |
 | --- | --- |
-| 01 - Full apartment | Full-height model, with room/component collections and interior cameras. |
-| 02 - Cutaway overview | Presentation view cut at 1.12 m, retaining the window facade. |
-| 03 - Top plan | Overhead view with all walls cut at 1.12 m and room labels. |
+| `01 - Full apartment` | Full-height editable model with room/component collections and interior cameras (`933` objects, `8` doors). |
+| `02 - Cutaway overview` | Derived presentation view cut at `1.12 m`, retaining the north window facade. |
+| `03 - Top plan` | Derived overhead view with all walls cut at `1.12 m`, room labels, and calibrated dimension lines. |
 
-The cutaway scenes are derived snapshots. Edit the main apartment scene for modelling work, or edit `scripts/build_home.py` and rebuild all three scenes together.
+All materials are procedural and require no external texture downloads. The four original reference drawings (`floor plan.png`, `electrical.png`, `sanitary.png`, `cold water.png`) are packed inside the `.blend`.
 
-## What is reproduced
+## Scale & Calibration
 
-- The L-shaped apartment outline, entrance recess, living/dining space, three bedrooms, two bathrooms, kitchen, yard and exterior A/C ledge.
-- Partitions, eight door openings and door leaves, facade windows, service windows and north A/C compartment louvres.
-- The unfurnished condition visible in the walkthrough: light wood-look plank floors, grey doors, white walls and skirting.
-- Kitchen base cabinets, pale worktop, single-bowl sink, mixer and tiled backsplash, following the actual video rather than the schematic kitchen furniture.
-- Tiled bathrooms with toilets, basins, plumbing ledges, boxed service risers, exposed shower fittings and floor drains.
-- Entrance fire extinguisher, distribution board, door closer, and representative visible switches/outlets.
+- **Architectural gridline dimensions (wall centerline to centerline):** **`9.000 m × 10.778 m`** (calibrated to the `floor plan.png` dimension ticks; `0.06%` axis agreement).
+- **Outer slab dimensions:** **`9.161 m × 10.919 m`** (including ~150–160 mm exterior walls and ~120 mm bathroom dividing wall).
+- **Estimated ceiling heights:** **`2.95 m`** (main rooms) and **`2.55 m`** (bathrooms).
+- “North” in object names refers to the top of the supplied drawing; actual compass orientation is unknown.
+- Full measurements and validation checks are recorded in [model_notes.json](model_notes.json) and [validation.json](validation.json).
 
-Materials are procedural and require no texture downloads. The four original drawings are packed into the `.blend`. The video is not embedded. The plan image reference is in the hidden **References** collection.
+## Local Rebuild & Development
 
-## Scale and limits
-
-The drawing's stated overall dimensions are **9.000 m × 10.778 m**. These are the overall bounding dimensions, not the floor area of a rectangle: the apartment footprint has recesses. Interior positions were traced from the raster drawing and are approximate.
-
-The main ceiling is estimated at **3.00 m**, and the bathroom ceilings at **2.65 m**. Door/window heights, fixture dimensions and finish colours are estimated from the walkthrough. They are editable in the script. “North” in object names means the top of the supplied plan; actual compass orientation is unknown.
-
-This is a visual reconstruction, not a measured building survey. Concealed service routing, absent furniture, neighbouring towers and landscaping are not modelled. Lighting includes soft photographic fill for clear renders. The yard court window and A/C ledge enclosure have less visual evidence than the main rooms.
-
-The main apartment's ceiling collection is hidden **in the viewport only** to make the interior easier to navigate; ceilings still appear in interior renders. In the cutaway scenes, shortened walls and missing ceilings are presentation choices.
-
-## Rebuild
-
-From this folder in PowerShell:
-
-```powershell
+### Rebuild Blender Model & Export GLB
+```bash
 blender --background --factory-startup --python scripts/build_home.py
+blender --background Lakefront_Home.blend --python scripts/audit_blend.py
+blender --background Lakefront_Home.blend --python scripts/export_glb.py
 ```
 
-Add `-- --preview` for quick cutaway and living-room renders, or `-- --render` for the complete render set. Rebuilding replaces the generated `.blend`; save manual edits under a different filename first.
+### Run Render Script
+```bash
+blender --background Lakefront_Home.blend --python scripts/render_views.py -- --samples 128
+```
 
-`model_notes.json` records the source scale, opening coordinates, assumptions and model counts. `scripts/render_views.py` renders saved scenes without rebuilding geometry.
+### Run the Three.js Walkthrough Locally
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Push changes to `main` to trigger automatic build and deployment via [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml).
