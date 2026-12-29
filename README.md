@@ -53,7 +53,7 @@ Open **[Lakefront_Home.blend](Lakefront_Home.blend)** in Blender 5.2+ (built wit
 
 | Scene | Purpose |
 | --- | --- |
-| `01 - Full apartment` | Full-height editable model with room/component collections and interior cameras (`933` objects, `8` doors). |
+| `01 - Full apartment` | Full-height editable model with room/component collections and interior cameras (`929` objects, `8` doors). |
 | `02 - Cutaway overview` | Derived presentation view cut at `1.12 m`, retaining the north window facade. |
 | `03 - Top plan` | Derived overhead view with all walls cut at `1.12 m`, room labels, and calibrated dimension lines. |
 

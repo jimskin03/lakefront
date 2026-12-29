@@ -786,60 +786,127 @@ boxpx('A-C ledge parapet', 374, 482, 377, 622, 0.015, 1.10, M['Wall'], 'Structur
 boxpx('A-C ledge south upstand', 347, 619, 377, 622, 0.015, 1.10, M['Wall'], 'Structure', 0.005)
 
 # Electrical sockets, switches, high-level 15A AC sockets & FUTURE A/C PIPE wall plates (from electrical.png & video)
-def socket(name, px, py, z, axis='y', double=False, ac_plate=False):
+def _plate_basis(facing):
+    if facing == '+x':
+        return 'x', Vector((0, 1, 0)), Vector((1, 0, 0))
+    if facing == '-x':
+        return 'x', Vector((0, 1, 0)), Vector((-1, 0, 0))
+    if facing == '+y':
+        return 'y', Vector((1, 0, 0)), Vector((0, 1, 0))
+    if facing == '-y':
+        return 'y', Vector((1, 0, 0)), Vector((0, -1, 0))
+    raise ValueError(f'Invalid facing: {facing}')
+
+def _plate_dims(axis, width, depth, height):
+    return (width, depth, height) if axis == 'y' else (depth, width, height)
+
+def socket(name, px, py, z, facing='-y', double=False, ac_plate=False, wall_offset=0.0):
+    axis, tangent, normal = _plate_basis(facing)
     w = 0.145 if double else 0.086
+    d = 0.012
     h = 0.086
-    dims = (w, 0.015, h) if axis == 'y' else (0.015, w, h)
-    p = Vector(P(px, py, z))
-    cube(name, p, dims, M['ACPlate'], 'Services', 0.003)
+    p = Vector(P(px, py, z)) + normal * (wall_offset + d / 2)
+    cube(name, p, _plate_dims(axis, w, d, h), M['ACPlate'], 'Services', 0.0025)
     if ac_plate:
         return
-    for du in ([-0.036, 0.036] if double else [0]):
-        for offset, zz in [(0, 0.016), (-0.013, -0.013), (0.013, -0.013)]:
-            loc = p + Vector((du + offset, -0.0085, zz) if axis == 'y' else (-0.0085, du + offset, zz))
-            cube(name + ' / socket slot', loc,
-                 (0.005, 0.002, 0.011) if axis == 'y' else (0.002, 0.005, 0.011), M['Dark'], 'Services', 0.001)
+    for du in ([-0.036, 0.036] if double else [0.0]):
+        for offset, zz in [(0.0, 0.016), (-0.013, -0.013), (0.013, -0.013)]:
+            loc = p + tangent * (du + offset) + normal * (d / 2 + 0.0012) + Vector((0, 0, zz))
+            cube(name + ' / socket slot', loc, _plate_dims(axis, 0.005, 0.0025, 0.011), M['Dark'], 'Services', 0.0005)
 
-for label, x, y, z, axis, double in [
-    ('Living low socket', 51.5, 224, 0.31, 'x', True),
-    ('Living TV outlet', 51.5, 282, 0.31, 'x', True),
-    ('Living east socket', 197.5, 200, 0.31, 'x', True),
-    ('Dining outlet', 51.5, 442, 0.31, 'x', True),
-    ('Bedroom 2 socket', 208.0, 190, 0.31, 'x', True),
-    ('Bedroom 2 socket north', 328, 97.5, 0.31, 'y', False),
-    ('Master socket', 488.0, 195, 0.31, 'x', True),
-    ('Bedroom 3 socket', 208.0, 409, 0.31, 'x', True),
-    ('Kitchen counter socket', 160, 619.5, 1.16, 'y', True),
-    ('Kitchen cooker hood socket', 208, 620.0, 1.98, 'y', False),
-    ('Yard washer point', 282.5, 514, 1.18, 'x', False),
+def switch_plate(name, px, py, z, facing='-y', gangs=1, isolator=False, paired_wh=False, width=None, wall_offset=0.0):
+    axis, tangent, normal = _plate_basis(facing)
+    w = width if width is not None else (0.132 if paired_wh else 0.086)
+    d = 0.012
+    h = 0.086
+    p = Vector(P(px, py, z)) + normal * (wall_offset + d / 2)
+    cube(name, p, _plate_dims(axis, w, d, h), M['ACPlate'], 'Services', 0.0025)
+    front = p + normal * (d / 2)
+
+    if paired_wh:
+        # Left: compact bath light rocker; Right: 20A water heater isolator rocker + red neon strip
+        left_c = front - tangent * (w * 0.24)
+        right_c = front + tangent * (w * 0.21)
+        cube(name + ' / light bezel', left_c + normal * 0.0012, _plate_dims(axis, 0.022, 0.002, 0.044), M['Dark'], 'Services', 0.0005)
+        cube(name + ' / light rocker', left_c + normal * 0.0038, _plate_dims(axis, 0.018, 0.0055, 0.038), M['Skirting'], 'Services', 0.001)
+        cube(name + ' / WH bezel', right_c + normal * 0.0012, _plate_dims(axis, 0.030, 0.002, 0.044), M['Dark'], 'Services', 0.0005)
+        cube(name + ' / WH rocker', right_c + normal * 0.0038, _plate_dims(axis, 0.025, 0.006, 0.038), M['Skirting'], 'Services', 0.001)
+        cube(name + ' / WH neon', right_c + normal * 0.0022 + Vector((0, 0, 0.029)), _plate_dims(axis, 0.022, 0.0035, 0.006), M['Red'], 'Services', 0.0005)
+        return
+
+    if isolator:
+        # 20A AC / water heater double-pole isolator switch with red neon indicator
+        cube(name + ' / bezel', front + normal * 0.0012, _plate_dims(axis, 0.032, 0.002, 0.044), M['Dark'], 'Services', 0.0005)
+        cube(name + ' / rocker', front + normal * 0.0038, _plate_dims(axis, 0.026, 0.006, 0.038), M['Skirting'], 'Services', 0.001)
+        cube(name + ' / neon', front + normal * 0.0022 + Vector((0, 0, 0.029)), _plate_dims(axis, 0.022, 0.0035, 0.006), M['Red'], 'Services', 0.0005)
+        return
+
+    # 1-, 2-, or 3-gang BS rocker switch plate (86 x 86 mm)
+    span = min(w - 0.026, 0.056)
+    gap = 0.004
+    rw = (span - gap * (gangs - 1)) / gangs
+    bezel_w = span + 0.006
+    cube(name + ' / bezel', front + normal * 0.0012, _plate_dims(axis, bezel_w, 0.002, 0.044), M['Dark'], 'Services', 0.0005)
+    for i in range(gangs):
+        du = -span / 2 + rw * (i + 0.5) + gap * i
+        rc = front + tangent * du + normal * 0.0038
+        cube(name + f' / rocker {i + 1}', rc, _plate_dims(axis, rw, 0.0055, 0.038), M['Skirting'], 'Services', 0.001)
+
+# 13A sockets & 15A AC power points (coordinates on exact inner wall faces, facing into room)
+for label, x, y, z, facing, double, off in [
+    ('Living low socket', 50.0, 224, 0.31, '+x', True, 0.0),
+    ('Living TV outlet', 50.0, 282, 0.31, '+x', True, 0.0),
+    ('Living east socket', 199.0, 200, 0.31, '-x', True, 0.0),
+    ('Dining outlet', 50.0, 442, 0.31, '+x', True, 0.0),
+    ('Bedroom 2 socket', 206.0, 190, 0.31, '+x', True, 0.0),
+    ('Bedroom 2 socket north', 328, 96.0, 0.31, '-y', False, 0.0),
+    ('Master socket', 489.75, 195, 0.31, '-x', True, 0.0),
+    ('Bedroom 3 socket', 206.0, 409, 0.31, '+x', True, 0.0),
+    ('Kitchen counter socket', 160, 622.0, 1.16, '+y', True, 0.014),  # flush on backsplash tiles
+    ('Kitchen cooker hood socket', 208, 622.0, 1.98, '+y', False, 0.0),
+    ('Yard washer point', 280.75, 522.0, 1.18, '+x', False, 0.0),
     # High-level 15A AC power sockets (01:18, 01:38, 02:26)
-    ('Bedroom 2 AC power point', 274, 280.5, 2.38, 'y', False),
-    ('Bedroom 3 AC power point', 274, 352.5, 2.38, 'y', False),
-    ('Master AC power point', 407.0, 316, 2.38, 'x', False),
+    ('Bedroom 2 AC power point', 274, 282.0, 2.38, '+y', False, 0.0),
+    ('Bedroom 3 AC power point', 274, 351.0, 2.38, '-y', False, 0.0),
+    ('Master AC power point', 405.75, 316, 2.38, '+x', False, 0.0),
 ]:
-    socket(label, x, y, z, axis, double)
+    socket(label, x, y, z, facing, double, wall_offset=off)
 
-# Wall switches (from electrical.png & video)
-for name, x, y, axis in [
-    ('Entrance switches', 121, 549.0, 'y'),
-    ('Living switches', 197.5, 342, 'x'),
-    ('Bedroom 2 switches', 285, 280.5, 'y'),
-    ('Bedroom 3 switches', 285, 352.5, 'y'),
-    ('Master switches', 407.0, 296, 'x'),
-    ('Bath 2 switches', 394, 342.5, 'y'),
-    ('Master bath switches', 470, 342.5, 'y'),
-    ('Kitchen yard door switch', 271.5, 526, 'x'),
-    ('Yard exterior switch', 282.5, 528, 'x'),
+# Wall switches & 20A isolators calibrated directly to references/electrical.png (flush on inner wall faces)
+for spec in [
+    # Entrance: north face of Entrance wall (py=549.75), east of fire extinguisher (clear of x=125.33) & corner (133.0)
+    dict(name='Entrance switches', px=128.5, py=549.75, z=1.22, facing='+y', gangs=3),
+    # Living / Dining: west face of Bedroom 2 west partition (px=199.0), north of hallway opening (y=289)
+    dict(name='Living switches', px=199.0, py=254.0, z=1.22, facing='-x', gangs=3),
+    dict(name='Living AC isolator', px=199.0, py=265.9, z=1.22, facing='-x', isolator=True),
+    # Hallway: west end of Bedroom 3 hallway partition, north face (py=344.0)
+    dict(name='Hallway switch', px=208.5, py=344.0, z=1.22, facing='+y', gangs=1),
+    # Bedroom 2: north face of Bedroom 2 hallway partition (py=282.0), west of door (294)
+    dict(name='Bedroom 2 switches', px=275.5, py=282.0, z=1.22, facing='+y', gangs=2),
+    dict(name='Bedroom 2 AC isolator', px=282.0, py=282.0, z=1.22, facing='+y', isolator=True),
+    # Bedroom 3: south face of Bedroom 3 hallway partition (py=351.0), west of door (294)
+    dict(name='Bedroom 3 AC isolator', px=269.6, py=351.0, z=1.22, facing='-y', isolator=True),
+    dict(name='Bedroom 3 switches', px=277.5, py=351.0, z=1.22, facing='-y', gangs=2),
+    # Master bedroom: north face of Master hallway partition (py=282.0)
+    dict(name='Master switches', px=387.5, py=282.0, z=1.22, facing='+y', gangs=3),
+    dict(name='Master AC isolator', px=395.5, py=282.0, z=1.22, facing='+y', isolator=True),
+    # Bath 2: hallway (north) face of Bath 2 entry wall (py=344.0), between door jamb (390.6) & Master wall (398.25)
+    dict(name='Bath 2 switches', px=394.4, py=344.0, z=1.22, facing='+y', paired_wh=True),
+    # Master bath: Master vestibule (north) face of Master bath entry wall (py=344.0), west of door jamb (424.4)
+    dict(name='Master bath switches', px=412.5, py=344.0, z=1.22, facing='+y', gangs=2),
+    dict(name='Master bath WH isolator', px=417.8, py=344.0, z=1.22, facing='+y', isolator=True),
+    # Yard light switch: Kitchen (west) face of Yard partition (px=273.25), pier between door jamb (575.6) & window (580.0)
+    dict(name='Yard light switch', px=273.25, py=577.8, z=1.22, facing='-x', gangs=1, width=0.080),
 ]:
-    socket(name, x, y, 1.22, axis, True)
+    switch_plate(**spec)
 
 # "FUTURE A/C PIPE" wall access plates (01:08, 01:22, 01:38)
-for name, x, y, z, axis in [
-    ('Hallway FUTURE AC PIPE plate', 340, 342.5, 2.48, 'y'),
-    ('Bedroom 2 FUTURE AC PIPE plate', 249.2, 136, 2.48, 'x'),
-    ('Master FUTURE AC PIPE plate', 350.0, 144, 2.48, 'x'),
+for name, x, y, z, facing in [
+    ('Hallway FUTURE AC PIPE plate', 340, 344.0, 2.48, '+y'),
+    ('Bedroom 2 FUTURE AC PIPE plate', 248.5, 130, 2.48, '+x'),
+    ('Master FUTURE AC PIPE plate', 348.0, 144, 2.48, '+x'),
 ]:
-    socket(name, x, y, z, axis, False, ac_plate=True)
+    socket(name, x, y, z, facing, False, ac_plate=True)
 
 # Ceiling PVC conduit drops & fan mounting hooks (from electrical.png & video 00:06, 00:54-00:56, 01:20, 01:48, 02:16)
 for name, px, py, has_fan in [
